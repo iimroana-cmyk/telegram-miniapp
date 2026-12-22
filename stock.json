@@ -1,0 +1,9 @@
+{
+  "catalog": [
+    { "id": "300C", "name": "Nomor WhatsApp", "price": 10000, "stock": 0 },
+    { "id": "500C", "name": "Nomor WhatsApp", "price": 15000, "stock": 0 },
+    { "id": "700", "name": "Nomor WhatsApp", "price": 20000, "stock": 0 },
+    { "id": "Cenbir 7Hari", "name": "Nomor WhatsApp", "price": 25000, "stock": 0 },
+    { "id": "Cenbir 1 Bulan", "name": "Nomor WhatsApp", "price": 50000, "stock": 0 }
+  ]
+}
