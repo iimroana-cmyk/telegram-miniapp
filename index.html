@@ -11,101 +11,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-main: #0e100d;
-      --bg-grid: rgba(255, 255, 255, 0.045);
-      --bg-card: #151714;
-      --bg-card-hover: #1d201c;
-      --text-main: #f4f6f0;
-      --text-muted: #9ca396;
-      --border-main: #2a2e28;
-      --accent: #a5e862;
-      --accent-text: #0e100d;
-      --balance-bg: #2e3d1e;
-      --balance-border: #8bc952;
-      --shadow-solid: 0 4px 0 0 #000000;
-      --shadow-card: 0 4px 0 0 #2a2e28;
+      --bg-main: #0e100d; --bg-grid: rgba(255,255,255,0.045); --bg-card: #151714; --bg-card-hover: #1d201c;
+      --text-main: #f4f6f0; --text-muted: #9ca396; --border-main: #2a2e28; --accent: #a5e862; --accent-text: #0e100d;
+      --balance-bg: #2e3d1e; --balance-border: #8bc952; --shadow-solid: 0 4px 0 0 #000; --shadow-card: 0 4px 0 0 #2a2e28;
     }
     body.light-mode {
-      --bg-main: #f2f1e8;
-      --bg-grid: rgba(0, 0, 0, 0.06);
-      --bg-card: #ffffff;
-      --bg-card-hover: #f7f6ee;
-      --text-main: #111310;
-      --text-muted: #5a5e56;
-      --border-main: #111310;
-      --accent: #a5e862;
-      --accent-text: #111310;
-      --balance-bg: #5d7c3f;
-      --balance-border: #111310;
-      --shadow-solid: 0 4px 0 0 #111310;
-      --shadow-card: 0 4px 0 0 #111310;
+      --bg-main: #f2f1e8; --bg-grid: rgba(0,0,0,0.06); --bg-card: #fff; --bg-card-hover: #f7f6ee;
+      --text-main: #111310; --text-muted: #5a5e56; --border-main: #111310; --accent: #a5e862; --accent-text: #111310;
+      --balance-bg: #5d7c3f; --balance-border: #111310; --shadow-solid: 0 4px 0 0 #111310; --shadow-card: 0 4px 0 0 #111310;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      background-image:
-        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-      background-size: 28px 28px;
-      min-height: 100vh;
-      overflow-x: hidden;
+      margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-main); color: var(--text-main);
+      background-image: linear-gradient(to right, var(--bg-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px; min-height: 100vh; overflow-x: hidden;
     }
     .font-mono-custom { font-family: 'Space Mono', monospace; }
-    .neo-card {
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-main);
-      border-radius: 16px;
-      box-shadow: var(--shadow-card);
-    }
-    body.light-mode .neo-card { border: 2px solid #111310; box-shadow: 0 4px 0 0 #111310; }
-    .neo-btn {
-      border: 2px solid var(--border-main);
-      border-radius: 12px;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-      cursor: pointer;
-    }
-    body.light-mode .neo-btn { border: 2px solid #111310; box-shadow: 0 3px 0 0 #111310; }
-    .neo-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 0 #111310; }
+    .neo-card { background-color: var(--bg-card); border: 2px solid var(--border-main); border-radius: 16px; box-shadow: var(--shadow-card); }
+    .neo-btn { border: 2px solid var(--border-main); border-radius: 12px; box-shadow: var(--shadow-card); cursor: pointer; }
     .neo-accent { background-color: var(--accent); color: var(--accent-text); border-color: #111310; }
-    .bottom-nav-wrap {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      display: flex; justify-content: center; padding: 0 12px 14px; pointer-events: none;
-    }
-    .bottom-nav {
-      pointer-events: auto; width: 100%; max-width: 440px;
-      background-color: var(--bg-card); border: 2px solid var(--border-main);
-      border-radius: 20px; box-shadow: var(--shadow-solid);
-      display: flex; align-items: center; justify-content: space-around; padding: 6px 8px;
-    }
-    body.light-mode .bottom-nav { border: 2px solid #111310; box-shadow: 0 4px 0 0 #111310; }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 11px; font-weight: 700; color: var(--text-muted);
-      padding: 6px 10px; border-radius: 12px; cursor: pointer; min-width: 58px;
-    }
+    .bottom-nav-wrap { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: center; padding: 0 12px 14px; pointer-events: none; }
+    .bottom-nav { pointer-events: auto; width: 100%; max-width: 440px; background-color: var(--bg-card); border: 2px solid var(--border-main); border-radius: 20px; box-shadow: var(--shadow-solid); display: flex; align-items: center; justify-content: space-around; padding: 6px 8px; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 6px 10px; border-radius: 12px; cursor: pointer; min-width: 58px; }
     .nav-item.active { color: var(--text-main); }
     .nav-item.active .nav-icon-box { background-color: var(--accent); color: #111310; border: 1.5px solid #111310; }
     .nav-icon-box { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
-    .nav-beli-btn {
-      margin-top: -28px; background-color: #141713; border: 2px solid var(--accent);
-      color: var(--accent); border-radius: 16px; width: 62px; height: 62px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 4px 0 0 #000; cursor: pointer;
-    }
-    body.light-mode .nav-beli-btn { background-color: #111310; border: 2px solid #a5e862; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .nav-beli-btn { margin-top: -28px; background-color: #141713; border: 2px solid var(--accent); color: var(--accent); border-radius: 16px; width: 62px; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 0 0 #000; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="max-w-[460px] mx-auto min-h-screen pb-28 px-4 pt-3 relative">
     <header class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl overflow-hidden border-2 border-[var(--border-main)] bg-[#1f241c] flex-shrink-0">
+        <div class="w-11 h-11 rounded-xl overflow-hidden border-2 border-[var(--border-main)] bg-[#1f241c]">
           <img id="tgAvatar" src="https://api.dicebear.com/9.x/avataaars/svg?seed=DinoOrder" alt="Avatar" class="w-full h-full object-cover" />
         </div>
         <div>
@@ -113,63 +51,30 @@
           <p id="tgUsername" class="text-xs font-mono-custom text-[var(--text-muted)]">@Dimztrikbadak</p>
         </div>
       </div>
-      <button onclick="toggleTheme()" class="neo-btn w-10 h-10 flex items-center justify-center bg-[var(--bg-card)]" title="Ganti Tema">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
+      <button onclick="document.body.classList.toggle('light-mode')" class="neo-btn w-10 h-10 flex items-center justify-center bg-[var(--bg-card)]">☀</button>
     </header>
 
-    <div id="insufficientBanner" class="hidden mb-3 px-4 py-2.5 rounded-xl bg-[#ff6b5e] text-[#111310] font-bold text-sm border-2 border-[#111310] shadow-[0_3px_0_0_#111310]">
-      saldo tidak cukup
-    </div>
+    <div id="insufficientBanner" class="hidden mb-3 px-4 py-2.5 rounded-xl bg-[#ff6b5e] text-[#111310] font-bold text-sm border-2 border-[#111310]">saldo tidak cukup</div>
 
     <section id="page-beranda" class="space-y-4">
-      <div class="rounded-2xl p-4 border-2 shadow-[0_4px_0_0_#000]" style="background-color: var(--balance-bg); border-color: var(--balance-border);">
-        <p class="text-[11px] font-mono-custom font-bold tracking-wider uppercase opacity-90 text-white">SALDO KAMU</p>
+      <div class="rounded-2xl p-4 border-2" style="background-color: var(--balance-bg); border-color: var(--balance-border);">
+        <p class="text-[11px] font-mono-custom font-bold uppercase text-white">SALDO KAMU</p>
         <p id="saldoDisplay" class="text-4xl font-extrabold font-mono-custom my-1 text-white">Rp0</p>
-        <div class="flex flex-wrap gap-2 mt-3">
+        <div class="flex gap-2 mt-3">
           <span id="badgeUsername" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-custom bg-black/30 text-white border border-white/25">@Dimztrikbadak</span>
           <span id="badgeUserId" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-custom bg-black/30 text-white border border-white/25">ID 6542635039</span>
         </div>
       </div>
-
       <div class="grid grid-cols-2 gap-3">
-        <button onclick="navigate('topup')" class="neo-btn py-3 px-3 font-bold text-sm bg-[var(--bg-card)] flex items-center justify-center gap-1.5">
-          <span class="text-lg leading-none">+</span> Topup
-        </button>
-        <button onclick="navigate('order')" class="neo-btn neo-accent py-3 px-3 font-bold text-sm flex items-center justify-center gap-1.5">
-          Order akun
-        </button>
+        <button onclick="navigate('topup')" class="neo-btn py-3 font-bold text-sm bg-[var(--bg-card)]">+ Topup</button>
+        <button onclick="navigate('order')" class="neo-btn neo-accent py-3 font-bold text-sm">Order akun</button>
       </div>
-
       <div id="stokSection" class="hidden">
         <div class="flex items-center justify-between mb-2.5">
           <h2 class="text-base font-extrabold">Stok tersedia</h2>
-          <button onclick="navigate('order')" class="text-xs font-bold underline underline-offset-4">Semua</button>
+          <button onclick="navigate('order')" class="text-xs font-bold underline">Semua</button>
         </div>
         <div id="stokBerandaGrid" class="grid grid-cols-2 gap-3"></div>
-      </div>
-
-      <button onclick="navigate('pesanan')" class="w-full neo-card p-4 text-left flex items-center justify-between hover:bg-[var(--bg-card-hover)]">
-        <div>
-          <h3 class="font-extrabold text-sm">Pesanan saya</h3>
-          <p class="text-xs text-[var(--text-muted)] mt-0.5">Ambil OTP, cek device, dan 2FA akun yang kamu beli</p>
-        </div>
-      </button>
-    </section>
-
-    <section id="page-pesanan" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-extrabold">Pesanan saya</h2>
-        <span class="text-xs font-mono-custom text-[var(--text-muted)]">0 AKUN</span>
-      </div>
-      <div class="grid grid-cols-2 rounded-xl overflow-hidden border-2 border-[var(--border-main)] shadow-[0_3px_0_0_#000]">
-        <button id="tabGaransi" onclick="switchPesananTab('garansi')" class="py-2.5 text-sm font-bold bg-[var(--accent)] text-[#111310]">Garansi · 0</button>
-        <button id="tabNonGaransi" onclick="switchPesananTab('non-garansi')" class="py-2.5 text-sm font-bold bg-[var(--bg-card)] text-[var(--text-main)]">Non garansi · 0</button>
-      </div>
-      <div id="pesananList" class="neo-card p-5">
-        <h3 id="pesananEmptyTitle" class="font-extrabold text-sm">Belum ada pesanan garansi.</h3>
-        <p class="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">Akun yang kamu beli muncul di sini lengkap dengan tombol ambil OTP.</p>
-        <button onclick="navigate('order')" class="neo-btn neo-accent mt-4 px-5 py-2.5 text-sm font-bold">Order akun</button>
       </div>
     </section>
 
@@ -179,7 +84,6 @@
         <span id="orderSaldoText" class="text-xs font-mono-custom text-[var(--text-muted)]">SALDO RP0</span>
       </div>
       <div id="orderCatalogGrid" class="grid grid-cols-2 gap-3"></div>
-      <p class="text-xs text-[var(--text-muted)] pt-2">Setelah order, akun langsung masuk ke Pesanan Saya. Ambil OTP langsung dari sana.</p>
     </section>
 
     <section id="page-topup" class="hidden space-y-4">
@@ -201,93 +105,76 @@
             <label class="text-xs font-bold">Nominal lain</label>
             <span class="text-[11px] font-mono-custom text-[var(--text-muted)]">min Rp1.000</span>
           </div>
-          <input id="customNominal" type="number" placeholder="Contoh 75000" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-main)] bg-transparent font-mono-custom text-sm outline-none focus:border-[var(--accent)]" />
+          <input id="customNominal" type="number" placeholder="Contoh 75000" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-main)] bg-transparent font-mono-custom text-sm outline-none" />
         </div>
         <button onclick="buatQris()" class="w-full neo-btn neo-accent py-3 font-extrabold text-sm">Buat QRIS</button>
-        <p class="text-[11px] text-[var(--text-muted)] leading-relaxed">QRIS resmi @akundinobot. Saldo masuk otomatis setelah pembayaran terdeteksi.</p>
       </div>
       <div id="qrisCard" class="hidden neo-card p-5 text-center space-y-3">
         <p class="text-xs font-mono-custom font-bold tracking-widest uppercase">SCAN UNTUK BAYAR</p>
         <div class="inline-block p-3 bg-white rounded-2xl border-2 border-[#111310]">
-          <img id="qrisImg" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=QRIS" alt="QRIS" class="w-52 h-52 mx-auto" />
+          <img id="qrisImg" src="./qris.jpg" alt="QRIS" class="w-52 h-52 mx-auto object-contain" />
         </div>
-        <p id="qrisAmount" class="text-3xl font-extrabold font-mono-custom">Rp10.018</p>
-        <p class="text-xs">Bayar <b>tepat</b> sejumlah di atas.</p>
+        <p id="qrisAmount" class="text-3xl font-extrabold font-mono-custom">Rp0</p>
+        <p id="qrisCodeInfo" class="text-xs font-mono-custom text-[var(--text-muted)]">Kode unik: -</p>
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[#111310] border-2 border-[#111310] text-xs font-mono-custom font-bold">
-          <span class="w-2 h-2 rounded-full bg-[#111310]"></span>
-          MENUNGGU PEMBAYARAN
+          MENUNGGU ACC ADMIN
         </div>
       </div>
-    </section>
-
-    <section id="page-riwayat" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-extrabold">Riwayat</h2>
-        <span id="riwayatCount" class="text-xs font-mono-custom text-[var(--text-muted)]">0 TRANSAKSI</span>
-      </div>
-      <div id="riwayatContainer" class="hidden neo-card divide-y-2 divide-[var(--border-main)] overflow-hidden"></div>
     </section>
   </div>
 
   <div class="bottom-nav-wrap">
     <nav class="bottom-nav">
       <button onclick="navigate('beranda')" id="nav-beranda" class="nav-item active"><span class="nav-icon-box">🏠</span><span>Beranda</span></button>
-      <button onclick="navigate('pesanan')" id="nav-pesanan" class="nav-item"><span class="nav-icon-box">📋</span><span>Pesanan</span></button>
       <button onclick="navigate('order')" class="flex flex-col items-center">
         <div class="nav-beli-btn"><span class="text-sm leading-none">🛒</span><span class="text-[10px] font-extrabold leading-none mt-1">BELI</span></div>
-        <span class="text-[11px] font-bold mt-0.5 text-[var(--text-main)]">Order</span>
+        <span class="text-[11px] font-bold mt-0.5">Order</span>
       </button>
       <button onclick="navigate('topup')" id="nav-topup" class="nav-item"><span class="nav-icon-box">💳</span><span>Topup</span></button>
-      <button onclick="navigate('riwayat')" id="nav-riwayat" class="nav-item"><span class="nav-icon-box">🕒</span><span>Riwayat</span></button>
     </nav>
   </div>
 
   <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end justify-center">
-    <div class="w-full max-w-[460px] max-h-[90vh] overflow-y-auto no-scrollbar rounded-t-3xl border-t-2 border-x-2 border-[#111310] bg-[var(--bg-card)] p-5 space-y-4">
-      <div class="w-12 h-1.5 rounded-full bg-[var(--text-muted)]/40 mx-auto -mt-1"></div>
+    <div class="w-full max-w-[460px] rounded-t-3xl border-t-2 border-x-2 border-[#111310] bg-[var(--bg-card)] p-5 space-y-4">
       <div class="flex items-start justify-between">
         <div>
           <h3 id="modalTitle" class="text-lg font-extrabold">Nomor WhatsApp</h3>
-          <p id="modalSubtitle" class="text-xs text-[var(--text-muted)] mt-0.5"></p>
+          <p id="modalSubtitle" class="text-xs text-[var(--text-muted)]"></p>
         </div>
-        <button onclick="closeOrderModal()" class="neo-btn w-9 h-9 flex items-center justify-center bg-[var(--bg-card)] font-bold">✕</button>
-      </div>
-      <div>
-        <p class="text-xs font-extrabold mb-2">Akun yang dibeli</p>
-        <div class="grid grid-cols-2 rounded-xl overflow-hidden border-2 border-[var(--border-main)]">
-          <button id="modeAcakBtn" onclick="setOrderMode('acak')" class="py-2.5 text-xs font-extrabold bg-[var(--accent)] text-[#111310]">Acak (1 akun)</button>
-          <button id="modePilihBtn" onclick="setOrderMode('pilih')" class="py-2.5 text-xs font-extrabold bg-[var(--bg-card)] text-[var(--text-main)]">Pilih sendiri</button>
-        </div>
-      </div>
-      <div id="pilihSendiriWrap" class="hidden space-y-2">
-        <p class="text-xs text-[var(--text-muted)]">Centang akun yang kamu mau (maks 5).</p>
-        <div id="akunListBox" class="rounded-xl border-2 border-[var(--border-main)] divide-y divide-[var(--border-main)] max-h-56 overflow-y-auto"></div>
+        <button onclick="closeOrderModal()" class="neo-btn w-9 h-9 font-bold">✕</button>
       </div>
       <div class="space-y-2">
         <p class="text-xs font-extrabold">Pasang 2FA?</p>
         <div class="rounded-xl border-2 border-[var(--border-main)] divide-y divide-[var(--border-main)] overflow-hidden">
           <label class="flex items-start gap-3 p-3.5 cursor-pointer">
-            <input type="radio" name="opt2fa" value="auto" checked class="mt-1 accent-[#111310] w-4 h-4" />
-            <div><p class="text-sm font-extrabold">2FA otomatis</p><p class="text-xs text-[var(--text-muted)]">Bot membuat password acak dan memberikannya ke kamu</p></div>
+            <input type="radio" name="opt2fa" value="auto" checked class="mt-1 accent-[#111310]" />
+            <div><p class="text-sm font-extrabold">2FA otomatis</p><p class="text-xs text-[var(--text-muted)]">Bot membuat password acak</p></div>
           </label>
           <label class="flex items-start gap-3 p-3.5 cursor-pointer">
-            <input type="radio" name="opt2fa" value="custom" class="mt-1 accent-[#111310] w-4 h-4" />
+            <input type="radio" name="opt2fa" value="custom" class="mt-1 accent-[#111310]" />
             <div><p class="text-sm font-extrabold">Password sendiri</p><p class="text-xs text-[var(--text-muted)]">Tentukan password 2FA sendiri</p></div>
           </label>
           <label class="flex items-start gap-3 p-3.5 cursor-pointer">
-            <input type="radio" name="opt2fa" value="none" class="mt-1 accent-[#111310] w-4 h-4" />
+            <input type="radio" name="opt2fa" value="none" class="mt-1 accent-[#111310]" />
             <div><p class="text-sm font-extrabold">Tanpa 2FA</p><p class="text-xs text-[var(--text-muted)]">Akun diserahkan tanpa password 2FA</p></div>
           </label>
         </div>
       </div>
-      <button id="modalSubmitBtn" onclick="submitOrder()" class="w-full neo-btn neo-accent py-3.5 font-extrabold text-sm">Beli sekarang</button>
+      <div id="custom2faWrap" class="hidden space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="custom2faInput" class="text-xs font-extrabold">Password 2FA</label>
+          <span class="text-[11px] font-mono-custom text-[var(--text-muted)]">4–64 karakter</span>
+        </div>
+        <input id="custom2faInput" type="text" minlength="4" maxlength="64" placeholder="Masukkan password 2FA" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-main)] bg-transparent font-mono-custom text-sm outline-none" />
+      </div>
+      <button id="modalSubmitBtn" onclick="submitOrder()" class="w-full neo-btn neo-accent py-3.5 font-extrabold text-sm">Bayar</button>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
-    let userSaldo = 0;
     const STOCK_URL = 'https://raw.githubusercontent.com/iimroana-cmyk/telegram-miniapp/main/stock.json';
+    let userSaldo = 0, currentProduct = null, chosenNominal = 0;
 
     if (tg) {
       tg.ready(); tg.expand();
@@ -310,53 +197,27 @@
       { id: 'Cenbir 7Hari', name: 'Nomor WhatsApp', price: 25000, stock: 0 },
       { id: 'Cenbir 1 Bulan', name: 'Nomor WhatsApp', price: 50000, stock: 0 }
     ];
-
-    const sampleAccounts = [
-      { id: '8419404919', date: 'Agu 2025', icon: '🟣' },
-      { id: '8810464452', date: 'Jan 2026', icon: '🌸' },
-      { id: '8467710924', date: 'Sep 2025', icon: '🟠' },
-      { id: '8569750939', date: 'Okt 2025', icon: '🟠' },
-      { id: '8689245324', date: 'Nov 2025', icon: '🧊' }
-    ];
-
-    const riwayatTopup = [];
     const formatRp = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
 
-    function renderCatalog() {
-      const readyItems = catalog.filter(item => item.stock > 0);
-      const stokSection = document.getElementById('stokSection');
-      const stokGrid = document.getElementById('stokBerandaGrid');
-      const orderGrid = document.getElementById('orderCatalogGrid');
-
-      if (readyItems.length === 0) {
-        stokSection.classList.add('hidden');
-      } else {
-        stokSection.classList.remove('hidden');
-        stokGrid.className = readyItems.length === 1 ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3';
-        stokGrid.innerHTML = readyItems.map(cardTemplate).join('');
-      }
-      orderGrid.innerHTML = catalog.map(cardTemplate).join('');
-      document.getElementById('saldoDisplay').textContent = formatRp(userSaldo);
-      document.getElementById('orderSaldoText').textContent = 'SALDO ' + formatRp(userSaldo).toUpperCase();
+    function cardTemplate(item) {
+      const ok = item.stock > 0;
+      return `
+        <button onclick="${ok ? `openOrderModal('${item.id}')` : ''}" class="neo-card p-3.5 text-left ${ok ? '' : 'opacity-45 cursor-not-allowed'}">
+          <div class="text-[11px] font-mono-custom text-[var(--text-muted)]">${item.id}</div>
+          <h3 class="font-extrabold text-sm mt-1">${item.name}</h3>
+          <p class="font-mono-custom font-extrabold text-base mt-2">${formatRp(item.price)}</p>
+          <div class="mt-3">${ok ? `<span class="px-2.5 py-1 rounded-full bg-[var(--accent)] text-[#111310] text-[10px] font-mono-custom font-bold">● ${item.stock} READY</span>` : `<span class="px-2.5 py-1 rounded-full border border-[var(--text-muted)] text-[10px] font-mono-custom">○ HABIS</span>`}</div>
+        </button>`;
     }
 
-    function cardTemplate(item) {
-      const isReady = item.stock > 0;
-      return `
-        <button onclick="${isReady ? `openOrderModal('${item.id}')` : ''}" class="neo-card p-3.5 text-left flex flex-col justify-between ${isReady ? 'hover:bg-[var(--bg-card-hover)] cursor-pointer' : 'opacity-45 cursor-not-allowed'}">
-          <div>
-            <div class="text-[11px] font-mono-custom text-[var(--text-muted)]">${item.id}</div>
-            <h3 class="font-extrabold text-sm mt-1">${item.name}</h3>
-            <p class="font-mono-custom font-extrabold text-base mt-2">${formatRp(item.price)}</p>
-          </div>
-          <div class="mt-3">
-            ${isReady
-              ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--accent)] text-[#111310] text-[10px] font-mono-custom font-bold border border-[#111310]">● ${item.stock} READY</span>`
-              : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--text-muted)] text-[var(--text-muted)] text-[10px] font-mono-custom font-bold">○ HABIS</span>`
-            }
-          </div>
-        </button>
-      `;
+    function renderCatalog() {
+      const ready = catalog.filter(i => i.stock > 0);
+      const sec = document.getElementById('stokSection');
+      sec.classList.toggle('hidden', ready.length === 0);
+      document.getElementById('stokBerandaGrid').innerHTML = ready.map(cardTemplate).join('');
+      document.getElementById('orderCatalogGrid').innerHTML = catalog.map(cardTemplate).join('');
+      document.getElementById('saldoDisplay').textContent = formatRp(userSaldo);
+      document.getElementById('orderSaldoText').textContent = 'SALDO ' + formatRp(userSaldo).toUpperCase();
     }
 
     async function loadStockFromSource() {
@@ -364,115 +225,90 @@
         const res = await fetch(`${STOCK_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data.catalog)) {
-          catalog.length = 0;
-          catalog.push(...data.catalog);
-          renderCatalog();
-        }
-      } catch (e) { console.error(e); }
-    }
-
-    function renderRiwayat() {
-      const container = document.getElementById('riwayatContainer');
-      document.getElementById('riwayatCount').textContent = riwayatTopup.length + ' TRANSAKSI';
-      if (riwayatTopup.length === 0) { container.classList.add('hidden'); return; }
-      container.classList.remove('hidden');
-      container.innerHTML = riwayatTopup.map(r => `
-        <div class="p-3.5 flex items-center justify-between gap-3">
-          <div><p class="text-xs font-extrabold">${r.title}</p><p class="text-[11px] font-mono-custom text-[var(--text-muted)]">${r.date}</p></div>
-          <span class="text-xs font-mono-custom font-extrabold">+${formatRp(r.amount)}</span>
-        </div>
-      `).join('');
+        if (Array.isArray(data.catalog)) { catalog.length = 0; catalog.push(...data.catalog); renderCatalog(); }
+      } catch (e) {}
     }
 
     function navigate(page) {
-      ['beranda', 'pesanan', 'order', 'topup', 'riwayat'].forEach(p => {
+      ['beranda', 'order', 'topup'].forEach(p => {
         document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
-        const navBtn = document.getElementById('nav-' + p);
-        if (navBtn) navBtn.classList.toggle('active', p === page);
+        document.getElementById('nav-' + p)?.classList.toggle('active', p === page);
       });
-      if (page === 'beranda' || page === 'order') loadStockFromSource();
+      if (page !== 'topup') loadStockFromSource();
     }
 
-    function switchPesananTab(tab) {
-      const g = document.getElementById('tabGaransi');
-      const ng = document.getElementById('tabNonGaransi');
-      if (tab === 'garansi') {
-        g.className = 'py-2.5 text-sm font-bold bg-[var(--accent)] text-[#111310]';
-        ng.className = 'py-2.5 text-sm font-bold bg-[var(--bg-card)] text-[var(--text-main)]';
-        document.getElementById('pesananEmptyTitle').textContent = 'Belum ada pesanan garansi.';
-      } else {
-        ng.className = 'py-2.5 text-sm font-bold bg-[var(--accent)] text-[#111310]';
-        g.className = 'py-2.5 text-sm font-bold bg-[var(--bg-card)] text-[var(--text-main)]';
-        document.getElementById('pesananEmptyTitle').textContent = 'Belum ada pesanan non garansi.';
-      }
-    }
+    document.querySelectorAll('input[name="opt2fa"]').forEach(r => {
+      r.addEventListener('change', () => {
+        document.getElementById('custom2faWrap').classList.toggle('hidden', r.value !== 'custom' || !r.checked);
+      });
+    });
 
-    function toggleTheme() { document.body.classList.toggle('light-mode'); }
-
-    let currentProduct = null, orderMode = 'acak', selectedAccountIds = [];
-    function openOrderModal(productId) {
-      currentProduct = catalog.find(i => i.id === productId);
+    function openOrderModal(id) {
+      currentProduct = catalog.find(i => i.id === id);
       if (!currentProduct) return;
       document.getElementById('modalTitle').textContent = `${currentProduct.name} · ${currentProduct.id}`;
-      document.getElementById('modalSubtitle').textContent = `Harga ${formatRp(currentProduct.price)}/akun, dipotong dari saldo (sisa ${formatRp(userSaldo)}).`;
-      document.getElementById('insufficientBanner').classList.add('hidden');
-      selectedAccountIds = [];
-      setOrderMode('acak');
-      document.getElementById('akunListBox').innerHTML = sampleAccounts.map(acc => `
-        <label class="flex items-center gap-3 p-3 cursor-pointer">
-          <input type="checkbox" value="${acc.id}" onchange="toggleAccount(this)" class="w-4 h-4 accent-[#111310]" />
-          <div><p class="text-xs font-mono-custom font-extrabold">${acc.icon} ${acc.id} · ${acc.date}</p><p class="text-[11px] font-mono-custom text-[var(--text-muted)]">${formatRp(currentProduct.price)}</p></div>
-        </label>
-      `).join('');
+      document.getElementById('modalSubtitle').textContent = `Harga ${formatRp(currentProduct.price)}/akun`;
+      document.getElementById('modalSubmitBtn').textContent = `Bayar ${formatRp(currentProduct.price)}`;
+      document.getElementById('custom2faInput').value = '';
+      document.getElementById('custom2faWrap').classList.add('hidden');
+      document.querySelector('input[name="opt2fa"][value="auto"]').checked = true;
       document.getElementById('orderModal').classList.remove('hidden');
     }
     function closeOrderModal() { document.getElementById('orderModal').classList.add('hidden'); }
-    function setOrderMode(mode) {
-      orderMode = mode;
-      const acak = mode === 'acak';
-      document.getElementById('modeAcakBtn').className = acak ? 'py-2.5 text-xs font-extrabold bg-[var(--accent)] text-[#111310]' : 'py-2.5 text-xs font-extrabold bg-[var(--bg-card)] text-[var(--text-main)]';
-      document.getElementById('modePilihBtn').className = !acak ? 'py-2.5 text-xs font-extrabold bg-[var(--accent)] text-[#111310]' : 'py-2.5 text-xs font-extrabold bg-[var(--bg-card)] text-[var(--text-main)]';
-      document.getElementById('pilihSendiriWrap').classList.toggle('hidden', acak);
-      document.getElementById('modalSubmitBtn').textContent = acak ? 'Beli sekarang' : (selectedAccountIds.length ? `Beli (${selectedAccountIds.length} akun)` : 'Pilih akun dulu');
-    }
-    function toggleAccount(el) {
-      if (el.checked) { if (selectedAccountIds.length >= 5) { el.checked = false; return; } selectedAccountIds.push(el.value); }
-      else selectedAccountIds = selectedAccountIds.filter(id => id !== el.value);
-      document.getElementById('modalSubmitBtn').textContent = selectedAccountIds.length ? `Beli (${selectedAccountIds.length} akun)` : 'Pilih akun dulu';
-    }
+
     function submitOrder() {
-      const qty = orderMode === 'acak' ? 1 : selectedAccountIds.length;
-      if (!qty) return;
-      const total = qty * currentProduct.price;
-      if (userSaldo < total) {
-        document.getElementById('insufficientBanner').classList.remove('hidden');
-        document.getElementById('modalSubmitBtn').textContent = 'Coba lagi';
+      const mode = document.querySelector('input[name="opt2fa"]:checked')?.value || 'auto';
+      const pass2fa = document.getElementById('custom2faInput').value.trim();
+      if (mode === 'custom' && (pass2fa.length < 4 || pass2fa.length > 64)) {
+        alert('Password 2FA harus 4–64 karakter.');
         return;
       }
-      if (tg) tg.sendData(JSON.stringify({ action: 'buy', product_id: currentProduct.id, mode: orderMode, accounts: selectedAccountIds, total }));
+      if (userSaldo < currentProduct.price) {
+        document.getElementById('insufficientBanner').classList.remove('hidden');
+        return;
+      }
+      if (tg?.sendData) {
+        tg.sendData(JSON.stringify({ action: 'buy', product_id: currentProduct.id, mode_2fa: mode, password_2fa: mode === 'custom' ? pass2fa : null }));
+      }
       closeOrderModal();
     }
 
-    let chosenNominal = 0;
     function selectNominal(val, btn) {
       chosenNominal = val;
       document.getElementById('customNominal').value = val;
-      document.querySelectorAll('.nom-btn').forEach(b => { b.classList.remove('neo-accent'); b.classList.add('bg-[var(--bg-card)]'); });
-      btn.classList.remove('bg-[var(--bg-card)]'); btn.classList.add('neo-accent');
+      document.querySelectorAll('.nom-btn').forEach(b => b.classList.remove('neo-accent'));
+      btn.classList.add('neo-accent');
     }
+
     function buatQris() {
-      const inputVal = parseInt(document.getElementById('customNominal').value, 10) || chosenNominal;
-      if (!inputVal || inputVal < 1000) return;
-      const totalBayar = inputVal + Math.floor(10 + Math.random() * 89);
+      const baseVal = parseInt(document.getElementById('customNominal').value, 10) || chosenNominal;
+      if (!baseVal || baseVal < 1000) return;
+      const uniqueCode = Math.floor(100 + Math.random() * 899);
+      const totalBayar = baseVal + uniqueCode;
+      const u = tg?.initDataUnsafe?.user || { id: 6542635039, username: 'Dimztrikbadak', first_name: 'User' };
+      const invoiceId = `INV-${Date.now().toString().slice(-6)}-${uniqueCode}`;
+
+      document.getElementById('qrisImg').src = `./qris.jpg?v=${invoiceId}`;
       document.getElementById('qrisAmount').textContent = formatRp(totalBayar);
-      document.getElementById('qrisImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=QRIS-DINO-${totalBayar}`;
+      document.getElementById('qrisCodeInfo').textContent = `${invoiceId} · Kode unik: ${uniqueCode}`;
       document.getElementById('qrisCard').classList.remove('hidden');
+
+      if (tg?.sendData) {
+        tg.sendData(JSON.stringify({
+          action: 'topup_request',
+          invoice_id: invoiceId,
+          user_id: u.id,
+          username: u.username ? '@' + u.username : '-',
+          name: [u.first_name, u.last_name].filter(Boolean).join(' '),
+          base_amount: baseVal,
+          unique_code: uniqueCode,
+          total_amount: totalBayar
+        }));
+      }
     }
 
     renderCatalog();
     loadStockFromSource();
-    renderRiwayat();
   </script>
 </body>
 </html>
