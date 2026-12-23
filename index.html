@@ -288,7 +288,7 @@
       const u = tg?.initDataUnsafe?.user || { id: 6542635039, username: 'Dimztrikbadak', first_name: 'User' };
       const invoiceId = `INV-${Date.now().toString().slice(-6)}-${uniqueCode}`;
 
-      document.getElementById('qrisImg').src = `./qris.jpg?v=${invoiceId}`;
+      document.getElementById('qrisImg').src = `./IMG_20261223_121254_812.jpg?v=${invoiceId}`;
       document.getElementById('qrisAmount').textContent = formatRp(totalBayar);
       document.getElementById('qrisCodeInfo').textContent = `${invoiceId} · Kode unik: ${uniqueCode}`;
       document.getElementById('qrisCard').classList.remove('hidden');
