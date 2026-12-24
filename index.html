@@ -93,8 +93,13 @@
     /* Header */
     .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .profile { display: flex; align-items: center; gap: 11px; }
-    .avatar { width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--border); overflow: hidden; background: var(--card-muted); flex-shrink: 0; }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--border);
+      overflow: hidden; background: var(--card-muted); flex-shrink: 0;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px;
+    }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
     .name { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.15; }
     .handle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
     .icon-btn { width: 42px; height: 42px; border-radius: 12px; }
@@ -258,10 +263,11 @@
   <div class="app">
     <header class="top">
       <div class="profile">
-        <div class="avatar" style="position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">
-  <span id="tgInitials">DO</span>
-  <img id="tgAvatar" alt="Avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none" onerror="this.style.display='none'" />
-</div>
+        <div class="avatar">
+          <span id="tgInitials">DO</span>
+          <img id="tgAvatar" alt="Avatar" onerror="this.style.display='none'" />
+        </div>
+        <div>
           <h1 class="name" id="tgName">Dino Order</h1>
           <p class="handle mono" id="tgHandle">@Dimztrikbadak</p>
         </div>
@@ -522,45 +528,40 @@
     function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
 
+    function initTelegramUser() {
+      const u = tg?.initDataUnsafe?.user;
+      const avatarImg = document.getElementById('tgAvatar');
+      const initialsEl = document.getElementById('tgInitials');
+      if (!u) return;
+
+      const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Pengguna Telegram';
+      const handle = u.username ? '@' + u.username : `id_${u.id}`;
+      const initials = fullName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0] || '')
+        .join('')
+        .toUpperCase() || 'TG';
+
+      if (initialsEl) initialsEl.textContent = initials;
+      document.getElementById('tgName').textContent = fullName;
+      document.getElementById('tgHandle').textContent = handle;
+      document.getElementById('badgeHandle').textContent = handle;
+      document.getElementById('badgeId').textContent = 'ID ' + u.id;
+
+      if (u.photo_url && avatarImg) {
+        avatarImg.src = u.photo_url;
+        avatarImg.style.display = 'block';
+      } else if (avatarImg) {
+        avatarImg.style.display = 'none';
+      }
+    }
+
     if (tg) {
-      tg.ready(); tg.expand();
-      const TOPUP_WEBHOOK_URL = ''; // isi URL HTTPS worker/server jika pakai kirim otomatis tanpa close
-
-function initTelegramUser() {
-  const u = tg?.initDataUnsafe?.user;
-  const avatarImg = document.getElementById('tgAvatar');
-  const initialsEl = document.getElementById('tgInitials');
-  if (!u) return;
-
-  const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Pengguna Telegram';
-  const handle = u.username ? '@' + u.username : `id_${u.id}`;
-  const initials = fullName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(part => part[0] || '')
-    .join('')
-    .toUpperCase() || 'TG';
-
-  if (initialsEl) initialsEl.textContent = initials;
-  document.getElementById('tgName').textContent = fullName;
-  document.getElementById('tgHandle').textContent = handle;
-  document.getElementById('badgeHandle').textContent = handle;
-  document.getElementById('badgeId').textContent = 'ID ' + u.id;
-
-  if (u.photo_url && avatarImg) {
-    avatarImg.src = u.photo_url;
-    avatarImg.style.display = 'block';
-  } else if (avatarImg) {
-    avatarImg.style.display = 'none';
-  }
-}
-
-if (tg) {
-  tg.ready();
-  tg.expand();
-  initTelegramUser();
-}
-
+      tg.ready();
+      tg.expand();
+      initTelegramUser();
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -964,58 +965,26 @@ if (tg) {
     function buatQris() {
       const base = parseInt(document.getElementById('nomInput').value, 10) || nomPick;
       if (!base || base < 1000) return;
-    async function buatQris() {
-  const base = parseInt(document.getElementById('nomInput').value, 10) || nomPick;
-  if (!base || base < 1000) {
-    showToast('Minimal topup Rp1.000');
-    return;
-  }
+      const code = Math.floor(1 + Math.random() * 99);
+      const total = base + code;
+      const inv = `INV-${Date.now().toString().slice(-6)}-${String(code).padStart(2, '0')}`;
+      const nowShort = formatDateShort();
+      const u = tg?.initDataUnsafe?.user || { id: 6542635039, username: 'Dimztrikbadak', first_name: 'Dino Order' };
 
-  const code = Math.floor(1 + Math.random() * 99);
-  const total = base + code;
-  const inv = `INV-${Date.now().toString().slice(-6)}-${String(code).padStart(2, '0')}`;
-  const nowShort = formatDateShort();
-  const u = tg?.initDataUnsafe?.user || {};
+      pendingTopup = { invoice_id: inv, base_amount: base, unique_code: code, total_amount: total, date: nowShort };
 
-  const payload = {
-    action: 'topup_request',
-    invoice_id: inv,
-    user_id: u.id || null,
-    username: u.username ? '@' + u.username : '-',
-    name: [u.first_name, u.last_name].filter(Boolean).join(' ') || 'User',
-    base_amount: base,
-    unique_code: code,
-    total_amount: total
-  };
+      document.getElementById('qrisImg').src = `./qris.jpg?v=${inv}`;
+      document.getElementById('qrisAmt').textContent = rp(total);
+      document.getElementById('qrisMeta').textContent = `${inv} · Kode unik: ${code}`;
+      document.getElementById('qrisCard').classList.remove('hidden');
 
-  pendingTopup = { ...payload, date: nowShort };
-  document.getElementById('qrisImg').src = `./qris.jpg?v=${inv}`;
-  document.getElementById('qrisAmt').textContent = rp(total);
-  document.getElementById('qrisMeta').textContent = `${inv} · Kode unik: ${code}`;
-  document.getElementById('qrisCard').classList.remove('hidden');
-
-  historyRows.unshift({
-    kind: 'deposit',
-    title: `Deposit QRIS ${rp(base)} dibuat`,
-    date: nowShort,
-    amount: `+${rp(total)}`
-  });
-  renderHistory();
-
-  if (TOPUP_WEBHOOK_URL) {
-    try {
-      await fetch(TOPUP_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      historyRows.unshift({
+        kind: 'deposit',
+        title: `Deposit QRIS ${rp(base)} dibuat`,
+        date: nowShort,
+        amount: `+${rp(total)}`
       });
-      showToast('Notif topup dikirim ke admin');
-    } catch (_) {
-      showToast('Gagal kirim notif webhook');
-    }
-  }
-}
-
+      renderHistory();
 
       tg?.sendData?.(JSON.stringify({
         action: 'topup_request',
