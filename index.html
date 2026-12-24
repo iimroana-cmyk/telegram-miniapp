@@ -258,8 +258,10 @@
   <div class="app">
     <header class="top">
       <div class="profile">
-        <div class="avatar"><img id="tgAvatar" src="./qris.jpg" alt="Avatar" onerror="this.style.display='none'" /></div>
-        <div>
+        <div class="avatar" style="position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">
+  <span id="tgInitials">DO</span>
+  <img id="tgAvatar" alt="Avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none" onerror="this.style.display='none'" />
+</div>
           <h1 class="name" id="tgName">Dino Order</h1>
           <p class="handle mono" id="tgHandle">@Dimztrikbadak</p>
         </div>
@@ -522,16 +524,43 @@
 
     if (tg) {
       tg.ready(); tg.expand();
-      const u = tg.initDataUnsafe?.user;
-      if (u) {
-        const full = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Dino Order';
-        const tag = u.username ? '@' + u.username : '@user';
-        document.getElementById('tgName').textContent = full;
-        document.getElementById('tgHandle').textContent = tag;
-        document.getElementById('badgeHandle').textContent = tag;
-        document.getElementById('badgeId').textContent = 'ID ' + u.id;
-      }
-    }
+      const TOPUP_WEBHOOK_URL = ''; // isi URL HTTPS worker/server jika pakai kirim otomatis tanpa close
+
+function initTelegramUser() {
+  const u = tg?.initDataUnsafe?.user;
+  const avatarImg = document.getElementById('tgAvatar');
+  const initialsEl = document.getElementById('tgInitials');
+  if (!u) return;
+
+  const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Pengguna Telegram';
+  const handle = u.username ? '@' + u.username : `id_${u.id}`;
+  const initials = fullName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0] || '')
+    .join('')
+    .toUpperCase() || 'TG';
+
+  if (initialsEl) initialsEl.textContent = initials;
+  document.getElementById('tgName').textContent = fullName;
+  document.getElementById('tgHandle').textContent = handle;
+  document.getElementById('badgeHandle').textContent = handle;
+  document.getElementById('badgeId').textContent = 'ID ' + u.id;
+
+  if (u.photo_url && avatarImg) {
+    avatarImg.src = u.photo_url;
+    avatarImg.style.display = 'block';
+  } else if (avatarImg) {
+    avatarImg.style.display = 'none';
+  }
+}
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+  initTelegramUser();
+}
+
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -935,26 +964,58 @@
     function buatQris() {
       const base = parseInt(document.getElementById('nomInput').value, 10) || nomPick;
       if (!base || base < 1000) return;
-      const code = Math.floor(1 + Math.random() * 99);
-      const total = base + code;
-      const inv = `INV-${Date.now().toString().slice(-6)}-${String(code).padStart(2, '0')}`;
-      const nowShort = formatDateShort();
-      const u = tg?.initDataUnsafe?.user || { id: 6542635039, username: 'Dimztrikbadak', first_name: 'Dino Order' };
+    async function buatQris() {
+  const base = parseInt(document.getElementById('nomInput').value, 10) || nomPick;
+  if (!base || base < 1000) {
+    showToast('Minimal topup Rp1.000');
+    return;
+  }
 
-      pendingTopup = { invoice_id: inv, base_amount: base, unique_code: code, total_amount: total, date: nowShort };
+  const code = Math.floor(1 + Math.random() * 99);
+  const total = base + code;
+  const inv = `INV-${Date.now().toString().slice(-6)}-${String(code).padStart(2, '0')}`;
+  const nowShort = formatDateShort();
+  const u = tg?.initDataUnsafe?.user || {};
 
-      document.getElementById('qrisImg').src = `./qris.jpg?v=${inv}`;
-      document.getElementById('qrisAmt').textContent = rp(total);
-      document.getElementById('qrisMeta').textContent = `${inv} · Kode unik: ${code}`;
-      document.getElementById('qrisCard').classList.remove('hidden');
+  const payload = {
+    action: 'topup_request',
+    invoice_id: inv,
+    user_id: u.id || null,
+    username: u.username ? '@' + u.username : '-',
+    name: [u.first_name, u.last_name].filter(Boolean).join(' ') || 'User',
+    base_amount: base,
+    unique_code: code,
+    total_amount: total
+  };
 
-      historyRows.unshift({
-        kind: 'deposit',
-        title: `Deposit QRIS ${rp(base)} dibuat`,
-        date: nowShort,
-        amount: `+${rp(total)}`
+  pendingTopup = { ...payload, date: nowShort };
+  document.getElementById('qrisImg').src = `./qris.jpg?v=${inv}`;
+  document.getElementById('qrisAmt').textContent = rp(total);
+  document.getElementById('qrisMeta').textContent = `${inv} · Kode unik: ${code}`;
+  document.getElementById('qrisCard').classList.remove('hidden');
+
+  historyRows.unshift({
+    kind: 'deposit',
+    title: `Deposit QRIS ${rp(base)} dibuat`,
+    date: nowShort,
+    amount: `+${rp(total)}`
+  });
+  renderHistory();
+
+  if (TOPUP_WEBHOOK_URL) {
+    try {
+      await fetch(TOPUP_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
-      renderHistory();
+      showToast('Notif topup dikirim ke admin');
+    } catch (_) {
+      showToast('Gagal kirim notif webhook');
+    }
+  }
+}
+
 
       tg?.sendData?.(JSON.stringify({
         action: 'topup_request',
