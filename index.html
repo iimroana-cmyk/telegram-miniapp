@@ -964,7 +964,10 @@
 
     function buatQris() {
       const base = parseInt(document.getElementById('nomInput').value, 10) || nomPick;
-      if (!base || base < 1000) return;
+      if (!base || base < 1000) {
+        showToast('Minimal topup Rp1.000');
+        return;
+      }
       const code = Math.floor(1 + Math.random() * 99);
       const total = base + code;
       const inv = `INV-${Date.now().toString().slice(-6)}-${String(code).padStart(2, '0')}`;
