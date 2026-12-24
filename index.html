@@ -5,310 +5,974 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dino Order Akun</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script type="module">
+    import { animate } from 'https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm';
+    window.__motionAnimate = animate;
+
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest('.btn, .nav-btn, .prod-card, .copy-pill, .nom-btn');
+      if (!target || target.disabled) return;
+      animate(target, { scale: [1, 0.95, 1] }, { duration: 0.22 });
+    });
+  </script>
   <style>
     :root {
-      --bg-main: #0e100d; --bg-grid: rgba(255,255,255,0.045); --bg-card: #151714; --bg-card-hover: #1d201c;
-      --text-main: #f4f6f0; --text-muted: #9ca396; --border-main: #2a2e28; --accent: #a5e862; --accent-text: #0e100d;
-      --balance-bg: #2e3d1e; --balance-border: #8bc952; --shadow-solid: 0 4px 0 0 #000; --shadow-card: 0 4px 0 0 #2a2e28;
+      --bg: #f2f1e8;
+      --grid: rgba(17, 19, 16, 0.065);
+      --card: #ffffff;
+      --card-muted: #f7f6ef;
+      --text: #111310;
+      --muted: #5a5f56;
+      --border: #111310;
+      --accent: #a5e862;
+      --accent-text: #111310;
+      --danger: #e86b5e;
+      --shadow: 4px 4px 0 0 #111310;
+      --shadow-sm: 3px 3px 0 0 #111310;
     }
-    body.light-mode {
-      --bg-main: #f2f1e8; --bg-grid: rgba(0,0,0,0.06); --bg-card: #fff; --bg-card-hover: #f7f6ee;
-      --text-main: #111310; --text-muted: #5a5e56; --border-main: #111310; --accent: #a5e862; --accent-text: #111310;
-      --balance-bg: #5d7c3f; --balance-border: #111310; --shadow-solid: 0 4px 0 0 #111310; --shadow-card: 0 4px 0 0 #111310;
+    body.dark {
+      --bg: #0e100d;
+      --grid: rgba(255, 255, 255, 0.05);
+      --card: #151714;
+      --card-muted: #1c1f1b;
+      --text: #f4f6f0;
+      --muted: #9ca396;
+      --border: #2c312a;
+      --accent: #a5e862;
+      --accent-text: #0e100d;
+      --shadow: 4px 4px 0 0 #000000;
+      --shadow-sm: 3px 3px 0 0 #000000;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html.lenis, html.lenis body { height: auto; }
     body {
-      margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-main); color: var(--text-main);
-      background-image: linear-gradient(to right, var(--bg-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-      background-size: 28px 28px; min-height: 100vh; overflow-x: hidden;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 26px 26px;
+      min-height: 100vh;
     }
-    .font-mono-custom { font-family: 'Space Mono', monospace; }
-    .neo-card { background-color: var(--bg-card); border: 2px solid var(--border-main); border-radius: 16px; box-shadow: var(--shadow-card); }
-    .neo-btn { border: 2px solid var(--border-main); border-radius: 12px; box-shadow: var(--shadow-card); cursor: pointer; }
-    .neo-accent { background-color: var(--accent); color: var(--accent-text); border-color: #111310; }
-    .bottom-nav-wrap { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: center; padding: 0 12px 14px; pointer-events: none; }
-    .bottom-nav { pointer-events: auto; width: 100%; max-width: 440px; background-color: var(--bg-card); border: 2px solid var(--border-main); border-radius: 20px; box-shadow: var(--shadow-solid); display: flex; align-items: center; justify-content: space-around; padding: 6px 8px; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 6px 10px; border-radius: 12px; cursor: pointer; min-width: 58px; }
-    .nav-item.active { color: var(--text-main); }
-    .nav-item.active .nav-icon-box { background-color: var(--accent); color: #111310; border: 1.5px solid #111310; }
-    .nav-icon-box { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
-    .nav-beli-btn { margin-top: -28px; background-color: #141713; border: 2px solid var(--accent); color: var(--accent); border-radius: 16px; width: 62px; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 0 0 #000; cursor: pointer; }
+    .mono { font-family: 'Space Mono', monospace; }
+    .hidden { display: none !important; }
+    .app { max-width: 460px; margin: 0 auto; padding: 14px 16px 108px; }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .btn {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: var(--text);
+      background: var(--card);
+      transition: transform .08s ease;
+    }
+    .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--border); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: 2px 2px 0 0 var(--border); }
+    .btn-accent { background: var(--accent); color: var(--accent-text); }
+    .btn-danger { background: var(--danger); color: #111310; }
+
+    /* Header */
+    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .profile { display: flex; align-items: center; gap: 11px; }
+    .avatar { width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--border); overflow: hidden; background: var(--card-muted); flex-shrink: 0; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .name { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.15; }
+    .handle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .icon-btn { width: 42px; height: 42px; border-radius: 12px; }
+
+    /* Toast / Banner */
+    .toast {
+      background: var(--accent); color: var(--accent-text);
+      border: 2px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; font-size: 13px; font-weight: 800;
+      margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .banner {
+      background: var(--danger); color: #111310;
+      border: 2px solid #111310; border-radius: 12px;
+      padding: 11px 14px; font-size: 13px; font-weight: 800;
+      margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+
+    /* Beranda */
+    .saldo-card { background: var(--accent); color: var(--accent-text); padding: 16px; margin-bottom: 14px; }
+    .saldo-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .saldo-val { font-size: 38px; font-weight: 800; line-height: 1.1; margin: 6px 0 12px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge { background: var(--card); color: var(--text); border: 2px solid var(--border); border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700; }
+    .actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .actions-2 .btn { padding: 13px 12px; font-size: 14px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 10px; }
+    .sec-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .sec-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .link-btn { background: none; border: none; padding: 0; font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; color: var(--text); cursor: pointer; }
+    .empty-stock { padding: 16px; font-size: 14px; color: var(--muted); }
+    .pesanan-shortcut { width: 100%; padding: 16px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+    .pesanan-shortcut h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .pesanan-shortcut p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* Katalog */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .prod-card { padding: 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .prod-card.habis { opacity: .62; cursor: not-allowed; box-shadow: 2px 2px 0 0 var(--border); }
+    .prod-top { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .prod-name { margin: 4px 0 2px; font-size: 14px; font-weight: 800; }
+    .prod-price { font-size: 18px; font-weight: 800; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 11px; font-weight: 800; width: fit-content; }
+    .chip-ready { background: var(--accent); color: var(--accent-text); }
+    .chip-habis { background: var(--card); color: var(--muted); }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: #111310; flex-shrink: 0; }
+    .dot-blink { animation: blinkDot 1.15s infinite ease-in-out; }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .18; transform: scale(.75); }
+    }
+
+    /* Pesanan */
+    .seg-2 { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+    .seg-2 button { padding: 12px 10px; border: none; font-weight: 800; font-size: 13px; background: var(--card); color: var(--text); cursor: pointer; }
+    .seg-2 button.active { background: var(--accent); color: var(--accent-text); }
+    .seg-2 button + button { border-left: 2px solid var(--border); }
+    .empty-box { padding: 20px; }
+    .empty-box h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+    .empty-box p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    .order-card { padding: 16px; margin-bottom: 14px; }
+    .order-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .order-id { font-size: 18px; font-weight: 800; margin: 0; }
+    .meta-line { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; }
+    .meta-lbl { width: 58px; color: var(--muted); font-weight: 700; font-size: 11px; }
+    .copy-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 11px; border-radius: 9px; border: 2px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .order-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .order-actions .btn { padding: 11px 10px; }
+
+    /* Topup & QRIS */
+    .topup-box { padding: 16px; }
+    .nom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .nom-btn { padding: 12px 8px; font-size: 14px; }
+    .field-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+    .input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--card); color: var(--text); font-size: 14px; outline: none; }
+    .qris-box { padding: 20px 18px; text-align: center; margin-top: 14px; }
+    .qris-frame { display: inline-block; padding: 12px; background: #fff; border: 2px solid #111310; border-radius: 16px; margin: 12px 0; }
+    .qris-frame img { width: 224px; height: 224px; object-fit: contain; display: block; }
+    .qris-status {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 10px; border: 2px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 11px; font-weight: 800;
+      margin-top: 10px; box-shadow: var(--shadow-sm);
+    }
+
+    /* Riwayat */
+    .hist-list { overflow: hidden; }
+    .hist-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; }
+    .hist-item + .hist-item { border-top: 1.5px solid var(--border); }
+    .hist-ico {
+      width: 38px; height: 38px; border-radius: 10px; border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 2px 2px 0 0 var(--border);
+    }
+    .hist-ico-deposit { background: var(--accent); color: var(--accent-text); }
+    .hist-ico-order { background: var(--card); color: var(--text); }
+    .hist-title { font-size: 13px; font-weight: 800; line-height: 1.25; }
+    .hist-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .hist-amt { font-size: 13px; font-weight: 800; white-space: nowrap; }
+
+    /* Bottom Nav */
+    .nav-wrap { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 0 12px 12px; pointer-events: none; z-index: 30; }
+    .nav { pointer-events: auto; width: 100%; max-width: 436px; background: var(--card); border: 2px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); display: flex; align-items: flex-end; justify-content: space-around; padding: 6px 6px 8px; }
+    .nav-btn { background: none; border: none; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 4px 8px; }
+    .nav-ico { width: 32px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .nav-btn.active .nav-ico { background: var(--accent); border: 1.5px solid var(--border); color: var(--accent-text); }
+    .nav-beli { margin-top: -26px; background: #111310; color: var(--accent); border: 2px solid var(--accent); border-radius: 16px; width: 60px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 4px 0 0 #000; }
+    .nav-beli span { font-size: 10px; font-weight: 800; }
+
+    /* Modal / Bottom Sheet */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.58); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+    .sheet { width: 100%; max-width: 460px; background: var(--card); border-top: 2px solid var(--border); border-left: 2px solid var(--border); border-right: 2px solid var(--border); border-radius: 24px 24px 0 0; padding: 14px 16px 24px; max-height: 90vh; overflow-y: auto; }
+    .grab { width: 42px; height: 5px; border-radius: 99px; background: var(--muted); opacity: .45; margin: 0 auto 12px; }
+    .radio-box { border: 2px solid var(--border); border-radius: 12px; overflow: hidden; margin: 8px 0 14px; }
+    .radio-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px; cursor: pointer; }
+    .radio-row + .radio-row { border-top: 1.5px solid var(--border); }
+    .radio-row input { margin-top: 3px; accent-color: #111310; }
+    .pick-box { border: 2px solid var(--border); border-radius: 12px; overflow: hidden; margin: 8px 0 14px; max-height: 220px; overflow-y: auto; }
+    .pick-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; cursor: pointer; }
+    .pick-row + .pick-row { border-top: 1px solid var(--border); }
+    .pick-row input { width: 16px; height: 16px; accent-color: #111310; }
+    .pick-badge { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; background: var(--card-muted); flex-shrink: 0; }
+
+    .loading-card { border: 2px solid var(--border); border-radius: 14px; padding: 24px 16px; text-align: center; background: var(--card); box-shadow: var(--shadow-sm); }
+    .dots { display: inline-flex; gap: 6px; margin-bottom: 10px; }
+    .dots span { width: 8px; height: 8px; border-radius: 99px; background: var(--muted); animation: pulse 1s infinite ease-in-out; }
+    .dots span:nth-child(2) { animation-delay: .18s; }
+    .dots span:nth-child(3) { animation-delay: .36s; }
+    @keyframes pulse { 0%,80%,100% { opacity: .28; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+    .otp-box { border: 2px solid var(--border); border-radius: 14px; padding: 20px 14px; text-align: center; background: var(--card); box-shadow: var(--shadow-sm); margin: 12px 0; cursor: pointer; }
+    .otp-code { font-size: 32px; font-weight: 800; letter-spacing: .24em; }
+    .bought-box { border: 2px solid var(--border); border-radius: 14px; padding: 14px; background: var(--card); box-shadow: var(--shadow-sm); margin: 12px 0 14px; }
   </style>
 </head>
 <body>
-  <div class="max-w-[460px] mx-auto min-h-screen pb-28 px-4 pt-3 relative">
-    <header class="flex items-center justify-between mb-4">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl overflow-hidden border-2 border-[var(--border-main)] bg-[#1f241c]">
-          <img id="tgAvatar" src="https://api.dicebear.com/9.x/avataaars/svg?seed=DinoOrder" alt="Avatar" class="w-full h-full object-cover" />
-        </div>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></symbol>
+      <symbol id="ico-orders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+      <symbol id="ico-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.5h11.1L21 7H6.2"/></symbol>
+      <symbol id="ico-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+      <symbol id="ico-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3.5 2"/></symbol>
+      <symbol id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+      <symbol id="ico-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 4 4 10.5l7 2.5 2.5 7L20 4Z"/></symbol>
+      <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="ico-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 10-10M17 6l3 3M14.5 8.5l3 3"/></symbol>
+      <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+      <symbol id="ico-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="ico-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M9 13h6v5H9z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <header class="top">
+      <div class="profile">
+        <div class="avatar"><img id="tgAvatar" src="./qris.jpg" alt="Avatar" onerror="this.style.display='none'" /></div>
         <div>
-          <h1 id="tgName" class="text-base font-extrabold leading-tight">Dino Order</h1>
-          <p id="tgUsername" class="text-xs font-mono-custom text-[var(--text-muted)]">@Dimztrikbadak</p>
+          <h1 class="name" id="tgName">Dino Order</h1>
+          <p class="handle mono" id="tgHandle">@Dimztrikbadak</p>
         </div>
       </div>
-      <button onclick="document.body.classList.toggle('light-mode')" class="neo-btn w-10 h-10 flex items-center justify-center bg-[var(--bg-card)]">☀</button>
+      <button class="btn icon-btn" onclick="toggleTheme()" aria-label="Tema"><svg width="19" height="19"><use href="#ico-moon"/></svg></button>
     </header>
 
-    <div id="insufficientBanner" class="hidden mb-3 px-4 py-2.5 rounded-xl bg-[#ff6b5e] text-[#111310] font-bold text-sm border-2 border-[#111310]">saldo tidak cukup</div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="banner" class="banner hidden">Saldo tidak cukup.</div>
 
-    <section id="page-beranda" class="space-y-4">
-      <div class="rounded-2xl p-4 border-2" style="background-color: var(--balance-bg); border-color: var(--balance-border);">
-        <p class="text-[11px] font-mono-custom font-bold uppercase text-white">SALDO KAMU</p>
-        <p id="saldoDisplay" class="text-4xl font-extrabold font-mono-custom my-1 text-white">Rp0</p>
-        <div class="flex gap-2 mt-3">
-          <span id="badgeUsername" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-custom bg-black/30 text-white border border-white/25">@Dimztrikbadak</span>
-          <span id="badgeUserId" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-custom bg-black/30 text-white border border-white/25">ID 6542635039</span>
+    <!-- BERANDA -->
+    <section id="page-beranda">
+      <div class="card saldo-card">
+        <div class="saldo-label mono">SALDO KAMU</div>
+        <div class="saldo-val mono" id="saldoVal">Rp0</div>
+        <div class="badges mono">
+          <span class="badge" id="badgeHandle">@Dimztrikbadak</span>
+          <span class="badge" id="badgeId">ID 6542635039</span>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <button onclick="navigate('topup')" class="neo-btn py-3 font-bold text-sm bg-[var(--bg-card)]">+ Topup</button>
-        <button onclick="navigate('order')" class="neo-btn neo-accent py-3 font-bold text-sm">Order akun</button>
+      <div class="actions-2">
+        <button class="btn" onclick="go('topup')"><svg width="16" height="16"><use href="#ico-plus"/></svg> Topup</button>
+        <button class="btn btn-accent" onclick="go('order')"><svg width="17" height="17"><use href="#ico-cart"/></svg> Order akun</button>
       </div>
-      <div id="stokSection" class="hidden">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-base font-extrabold">Stok tersedia</h2>
-          <button onclick="navigate('order')" class="text-xs font-bold underline">Semua</button>
-        </div>
-        <div id="stokBerandaGrid" class="grid grid-cols-2 gap-3"></div>
+      <div class="sec-head">
+        <h2 class="sec-title" style="display:inline-flex;align-items:center;gap:8px">
+          <span class="dot dot-blink"></span>
+          <span>Stok tersedia</span>
+        </h2>
+        <button class="link-btn" onclick="go('order')">Semua</button>
       </div>
-    </section>
-
-    <section id="page-order" class="hidden space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-extrabold">Order akun</h2>
-        <span id="orderSaldoText" class="text-xs font-mono-custom text-[var(--text-muted)]">SALDO RP0</span>
-      </div>
-      <div id="orderCatalogGrid" class="grid grid-cols-2 gap-3"></div>
-    </section>
-
-    <section id="page-topup" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-extrabold">Topup saldo</h2>
-        <span class="text-xs font-mono-custom text-[var(--text-muted)]">QRIS</span>
-      </div>
-      <div class="neo-card p-4 space-y-4">
-        <div class="grid grid-cols-3 gap-2.5">
-          <button onclick="selectNominal(10000, this)" class="nom-btn neo-btn py-2.5 font-mono-custom font-bold text-sm bg-[var(--bg-card)]">10rb</button>
-          <button onclick="selectNominal(25000, this)" class="nom-btn neo-btn py-2.5 font-mono-custom font-bold text-sm bg-[var(--bg-card)]">25rb</button>
-          <button onclick="selectNominal(50000, this)" class="nom-btn neo-btn py-2.5 font-mono-custom font-bold text-sm bg-[var(--bg-card)]">50rb</button>
-          <button onclick="selectNominal(100000, this)" class="nom-btn neo-btn py-2.5 font-mono-custom font-bold text-sm bg-[var(--bg-card)]">100rb</button>
-          <button onclick="selectNominal(200000, this)" class="nom-btn neo-btn py-2.5 font-mono-custom font-bold text-sm bg-[var(--bg-card)]">200rb</button>
-          <button onclick="selectNominal(500000, this)" class="nom-btn neo-btn py-2.5 font-mono-custom font-bold text-sm bg-[var(--bg-card)]">500rb</button>
-        </div>
+      <div id="stokEmpty" class="card empty-stock">Stok sedang kosong. Cek lagi sebentar.</div>
+      <div id="stokGrid" class="hidden"></div>
+      <button class="card pesanan-shortcut" onclick="go('pesanan')">
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-bold">Nominal lain</label>
-            <span class="text-[11px] font-mono-custom text-[var(--text-muted)]">min Rp1.000</span>
-          </div>
-          <input id="customNominal" type="number" placeholder="Contoh 75000" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-main)] bg-transparent font-mono-custom text-sm outline-none" />
+          <h3>Pesanan saya</h3>
+          <p>Ambil OTP, cek device, dan 2FA akun yang kamu beli</p>
         </div>
-        <button onclick="buatQris()" class="w-full neo-btn neo-accent py-3 font-extrabold text-sm">Buat QRIS</button>
+        <svg width="20" height="20"><use href="#ico-orders"/></svg>
+      </button>
+    </section>
+
+    <!-- PESANAN -->
+    <section id="page-pesanan" class="hidden">
+      <div class="sec-head">
+        <h2 class="sec-title">Pesanan saya</h2>
+        <span class="sec-sub mono" id="pesananTotalBadge">0 AKUN</span>
       </div>
-      <div id="qrisCard" class="hidden neo-card p-5 text-center space-y-3">
-        <p class="text-xs font-mono-custom font-bold tracking-widest uppercase">SCAN UNTUK BAYAR</p>
-        <div class="inline-block p-3 bg-white rounded-2xl border-2 border-[#111310]">
-          <img id="qrisImg" src="./qris.jpg" alt="QRIS" class="w-52 h-52 mx-auto object-contain" />
-        </div>
-        <p id="qrisAmount" class="text-3xl font-extrabold font-mono-custom">Rp0</p>
-        <p id="qrisCodeInfo" class="text-xs font-mono-custom text-[var(--text-muted)]">Kode unik: -</p>
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[#111310] border-2 border-[#111310] text-xs font-mono-custom font-bold">
-          MENUNGGU ACC ADMIN
-        </div>
+      <div class="seg-2">
+        <button id="tabGaransi" class="active" onclick="setTab('garansi')">Garansi · 0</button>
+        <button id="tabNon" onclick="setTab('non')">Non garansi · 0</button>
       </div>
+      <div id="pesananEmpty" class="card empty-box">
+        <h3 id="pesananEmptyTitle">Belum ada pesanan garansi.</h3>
+        <p>Akun yang kamu beli muncul di sini lengkap dengan tombol ambil OTP.</p>
+        <button class="btn btn-accent" style="padding:11px 18px" onclick="go('order')">Order akun</button>
+      </div>
+      <div id="pesananList"></div>
+    </section>
+
+    <!-- ORDER -->
+    <section id="page-order" class="hidden">
+      <div class="sec-head">
+        <h2 class="sec-title">Order akun</h2>
+        <span class="sec-sub mono" id="orderSaldo">SALDO RP0</span>
+      </div>
+      <div id="orderGrid" class="grid-2"></div>
+      <p class="handle" style="margin-top:12px">Setelah order, akun langsung masuk ke Pesanan Saya. Ambil OTP dan atur 2FA dari sana.</p>
+    </section>
+
+    <!-- TOPUP -->
+    <section id="page-topup" class="hidden">
+      <div class="sec-head">
+        <h2 class="sec-title">Topup saldo</h2>
+        <span class="sec-sub mono">QRIS</span>
+      </div>
+      <div class="card topup-box">
+        <div class="nom-grid mono">
+          <button class="btn nom-btn" onclick="pickNom(10000,this)">10rb</button>
+          <button class="btn nom-btn" onclick="pickNom(25000,this)">25rb</button>
+          <button class="btn nom-btn" onclick="pickNom(50000,this)">50rb</button>
+          <button class="btn nom-btn" onclick="pickNom(100000,this)">100rb</button>
+          <button class="btn nom-btn" onclick="pickNom(200000,this)">200rb</button>
+          <button class="btn nom-btn" onclick="pickNom(500000,this)">500rb</button>
+        </div>
+        <div class="field-row"><span>Nominal lain</span><span class="mono" style="color:var(--muted)">min Rp1.000</span></div>
+        <input id="nomInput" class="input mono" type="number" placeholder="Contoh 75000" />
+        <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:12px" onclick="buatQris()">Buat QRIS</button>
+        <p class="handle" style="margin-top:12px;line-height:1.45">QRIS resmi @akundinobot. Saldo masuk otomatis setelah pembayaran terdeteksi.</p>
+      </div>
+      <div id="qrisCard" class="card qris-box hidden">
+        <div class="saldo-label mono" style="letter-spacing:.12em">SCAN UNTUK BAYAR</div>
+        <div class="qris-frame"><img id="qrisImg" src="./qris.jpg" alt="QRIS" /></div>
+        <div class="mono" style="font-size:30px;font-weight:800;margin-top:4px" id="qrisAmt">Rp0</div>
+        <div style="font-size:13px;margin-top:4px">Bayar <b>tepat</b> sejumlah di atas.</div>
+        <div class="handle mono" id="qrisMeta" style="margin-top:4px">Kode unik: -</div>
+        <div class="qris-status mono"><span class="dot dot-blink"></span> MENUNGGU PEMBAYARAN</div>
+      </div>
+    </section>
+
+    <!-- RIWAYAT (kosong total jika belum ada transaksi) -->
+    <section id="page-riwayat" class="hidden">
+      <div class="sec-head">
+        <h2 class="sec-title">Riwayat</h2>
+        <span class="sec-sub mono" id="histCount">0 TRANSAKSI</span>
+      </div>
+      <div id="histList" class="card hist-list hidden"></div>
     </section>
   </div>
 
-  <div class="bottom-nav-wrap">
-    <nav class="bottom-nav">
-      <button onclick="navigate('beranda')" id="nav-beranda" class="nav-item active"><span class="nav-icon-box">🏠</span><span>Beranda</span></button>
-      <button onclick="navigate('order')" class="flex flex-col items-center">
-        <div class="nav-beli-btn"><span class="text-sm leading-none">🛒</span><span class="text-[10px] font-extrabold leading-none mt-1">BELI</span></div>
-        <span class="text-[11px] font-bold mt-0.5">Order</span>
-      </button>
-      <button onclick="navigate('topup')" id="nav-topup" class="nav-item"><span class="nav-icon-box">💳</span><span>Topup</span></button>
+  <!-- BOTTOM NAV -->
+  <div class="nav-wrap">
+    <nav class="nav">
+      <button class="nav-btn active" id="nav-beranda" onclick="go('beranda')"><span class="nav-ico"><svg width="18" height="18"><use href="#ico-home"/></svg></span><span>Beranda</span></button>
+      <button class="nav-btn" id="nav-pesanan" onclick="go('pesanan')"><span class="nav-ico"><svg width="18" height="18"><use href="#ico-orders"/></svg></span><span>Pesanan</span></button>
+      <button class="nav-btn" onclick="go('order')"><span class="nav-beli"><svg width="18" height="18"><use href="#ico-cart"/></svg><span>BELI</span></span><span>Order</span></button>
+      <button class="nav-btn" id="nav-topup" onclick="go('topup')"><span class="nav-ico"><svg width="18" height="18"><use href="#ico-card"/></svg></span><span>Topup</span></button>
+      <button class="nav-btn" id="nav-riwayat" onclick="go('riwayat')"><span class="nav-ico"><svg width="18" height="18"><use href="#ico-history"/></svg></span><span>Riwayat</span></button>
     </nav>
   </div>
 
-  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end justify-center">
-    <div class="w-full max-w-[460px] rounded-t-3xl border-t-2 border-x-2 border-[#111310] bg-[var(--bg-card)] p-5 space-y-4">
-      <div class="flex items-start justify-between">
+  <!-- MODAL ORDER -->
+  <div id="orderModal" class="modal-bg hidden">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
         <div>
-          <h3 id="modalTitle" class="text-lg font-extrabold">Nomor WhatsApp</h3>
-          <p id="modalSubtitle" class="text-xs text-[var(--text-muted)]"></p>
+          <h3 class="name" id="mTitle">Nomor WhatsApp</h3>
+          <p class="handle" id="mSub"></p>
         </div>
-        <button onclick="closeOrderModal()" class="neo-btn w-9 h-9 font-bold">✕</button>
+        <button class="btn" style="width:36px;height:36px" onclick="closeOrderModal()">X</button>
       </div>
-      <div class="space-y-2">
-        <p class="text-xs font-extrabold">Pasang 2FA?</p>
-        <div class="rounded-xl border-2 border-[var(--border-main)] divide-y divide-[var(--border-main)] overflow-hidden">
-          <label class="flex items-start gap-3 p-3.5 cursor-pointer">
-            <input type="radio" name="opt2fa" value="auto" checked class="mt-1 accent-[#111310]" />
-            <div><p class="text-sm font-extrabold">2FA otomatis</p><p class="text-xs text-[var(--text-muted)]">Bot membuat password acak</p></div>
-          </label>
-          <label class="flex items-start gap-3 p-3.5 cursor-pointer">
-            <input type="radio" name="opt2fa" value="custom" class="mt-1 accent-[#111310]" />
-            <div><p class="text-sm font-extrabold">Password sendiri</p><p class="text-xs text-[var(--text-muted)]">Tentukan password 2FA sendiri</p></div>
-          </label>
-          <label class="flex items-start gap-3 p-3.5 cursor-pointer">
-            <input type="radio" name="opt2fa" value="none" class="mt-1 accent-[#111310]" />
-            <div><p class="text-sm font-extrabold">Tanpa 2FA</p><p class="text-xs text-[var(--text-muted)]">Akun diserahkan tanpa password 2FA</p></div>
-          </label>
+
+      <div style="margin-top:14px;font-size:13px;font-weight:800">Akun yang dibeli</div>
+      <div class="seg-2" style="margin-top:8px">
+        <button id="modeAcak" class="active" onclick="setOrderMode('acak')">Acak (1 akun)</button>
+        <button id="modePilih" onclick="setOrderMode('pilih')">Pilih sendiri</button>
+      </div>
+
+      <div id="pilihBox" class="hidden">
+        <div class="handle" style="margin-bottom:6px">Centang nomor yang kamu mau (maks 5).</div>
+        <div id="pickList" class="pick-box"></div>
+      </div>
+
+      <div style="font-size:13px;font-weight:800">Pasang 2FA?</div>
+      <div class="radio-box">
+        <label class="radio-row"><input type="radio" name="fa" value="auto" checked onchange="toggle2fa()" /><div><b>2FA otomatis</b><div class="handle">Bot membuat password acak 8 karakter (huruf besar, kecil, angka)</div></div></label>
+        <label class="radio-row"><input type="radio" name="fa" value="custom" onchange="toggle2fa()" /><div><b>Password sendiri</b><div class="handle">Tentukan password 2FA sendiri</div></div></label>
+        <label class="radio-row"><input type="radio" name="fa" value="none" onchange="toggle2fa()" /><div><b>Tanpa 2FA</b><div class="handle">Akun diserahkan tanpa password 2FA</div></div></label>
+      </div>
+
+      <div id="faBox" class="hidden" style="margin-bottom:14px">
+        <div class="field-row"><span>Password 2FA</span><span class="mono" style="color:var(--muted)">4–64 karakter</span></div>
+        <input id="faInput" class="input mono" type="text" minlength="4" maxlength="64" placeholder="Masukkan password 2FA" />
+      </div>
+
+      <button id="mPayBtn" class="btn btn-accent" style="width:100%;padding:14px" onclick="startPayment()">Bayar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PROSES & HASIL BELI -->
+  <div id="payModal" class="modal-bg hidden">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div id="payLoading" class="loading-card">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div style="font-size:14px;font-weight:700">Sedang melakukan pembayaran...</div>
+      </div>
+
+      <div id="payResult" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div>
+            <h3 class="name" id="boughtCountTitle">1 akun dibeli</h3>
+            <p class="handle" id="boughtSub">Akun sudah jadi milikmu. Ketuk untuk menyalin.</p>
+          </div>
+          <button class="btn" style="width:36px;height:36px" onclick="closePayModal()">X</button>
         </div>
+        <div id="boughtList"></div>
+        <button class="btn btn-accent" style="width:100%;padding:14px" onclick="openOrdersFromResult()">Buka Pesanan Saya</button>
       </div>
-      <div id="custom2faWrap" class="hidden space-y-1.5">
-        <div class="flex items-center justify-between">
-          <label for="custom2faInput" class="text-xs font-extrabold">Password 2FA</label>
-          <span class="text-[11px] font-mono-custom text-[var(--text-muted)]">4–64 karakter</span>
+    </div>
+  </div>
+
+  <!-- MODAL OTP -->
+  <div id="otpModal" class="modal-bg hidden">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <h3 class="name" id="otpTitle">OTP</h3>
+        <button class="btn" style="width:36px;height:36px" onclick="closeOtpModal()">X</button>
+      </div>
+
+      <div id="otpLoading" class="loading-card" style="margin-top:12px">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div style="font-size:14px;font-weight:700">Mengambil kode OTP dari Telegram...</div>
+      </div>
+
+      <div id="otpReady" class="hidden">
+        <p class="handle" style="margin-top:8px">Ketuk kode untuk menyalin. Kode cepat kedaluwarsa, masukkan segera.</p>
+        <div class="otp-box" onclick="copyText(currentOtpCode, 'OTP disalin')">
+          <div class="otp-code mono" id="otpCodeText">000000</div>
         </div>
-        <input id="custom2faInput" type="text" minlength="4" maxlength="64" placeholder="Masukkan password 2FA" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--border-main)] bg-transparent font-mono-custom text-sm outline-none" />
+        <div id="otp2faRow" class="meta-line hidden">
+          <span class="meta-lbl mono">2FA</span>
+          <button class="copy-pill mono" id="otp2faBtn" onclick="copyText(currentOtp2fa, '2FA disalin')"></button>
+        </div>
+        <button id="btnOtpAgain" class="btn" style="width:100%;padding:13px;margin-top:14px" onclick="requestOtp(activeOtpOrderId)">Minta OTP lagi</button>
       </div>
-      <button id="modalSubmitBtn" onclick="submitOrder()" class="w-full neo-btn neo-accent py-3.5 font-extrabold text-sm">Bayar</button>
     </div>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
     const STOCK_URL = 'https://raw.githubusercontent.com/iimroana-cmyk/telegram-miniapp/main/stock.json';
-    let userSaldo = 0, currentProduct = null, chosenNominal = 0;
+    const BAL_URL = 'https://raw.githubusercontent.com/iimroana-cmyk/telegram-miniapp/main/balances.json';
+
+    let saldo = 0;
+    let selectedProduct = null;
+    let orderMode = 'acak';
+    let pickedNumbers = [];
+    let nomPick = 0;
+    let activeTab = 'garansi';
+    let activeOtpOrderId = null;
+    let currentOtpCode = '';
+    let currentOtp2fa = '';
+    let pendingTopup = null;
+    let lastBalSnapshot = '';
+
+    const catalog = [
+      { id: '300C', name: 'Nomor WhatsApp', price: 10000, stock: 0, numbers: [] },
+      { id: '500C', name: 'Nomor WhatsApp', price: 15000, stock: 0, numbers: [] },
+      { id: '700', name: 'Nomor WhatsApp', price: 20000, stock: 0, numbers: [] },
+      { id: 'Cenbir 7Hari', name: 'Nomor WhatsApp', price: 25000, stock: 0, numbers: [] },
+      { id: 'Cenbir 1 Bulan', name: 'Nomor WhatsApp', price: 50000, stock: 0, numbers: [] }
+    ];
+
+    const fallbackNumbers = [
+      '+628419404919',
+      '+628810464452',
+      '+628467710924',
+      '+628569750939',
+      '+628689245324'
+    ];
+
+    const orders = [];
+    const historyRows = [];
+
+    const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    const formatDateShort = (d = new Date()) => {
+      const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${d.getDate()} ${months[d.getMonth()]}, ${hh}:${mm}`;
+    };
+
+    // Lenis smooth scroll
+    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
 
     if (tg) {
       tg.ready(); tg.expand();
       const u = tg.initDataUnsafe?.user;
       if (u) {
-        const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Dino Order';
-        const username = u.username ? '@' + u.username : '@user';
-        document.getElementById('tgName').textContent = fullName;
-        document.getElementById('tgUsername').textContent = username;
-        document.getElementById('badgeUsername').textContent = username;
-        document.getElementById('badgeUserId').textContent = 'ID ' + u.id;
-        if (u.photo_url) document.getElementById('tgAvatar').src = u.photo_url;
+        const full = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Dino Order';
+        const tag = u.username ? '@' + u.username : '@user';
+        document.getElementById('tgName').textContent = full;
+        document.getElementById('tgHandle').textContent = tag;
+        document.getElementById('badgeHandle').textContent = tag;
+        document.getElementById('badgeId').textContent = 'ID ' + u.id;
       }
     }
 
-    const catalog = [
-      { id: '300C', name: 'Nomor WhatsApp', price: 10000, stock: 0 },
-      { id: '500C', name: 'Nomor WhatsApp', price: 15000, stock: 0 },
-      { id: '700', name: 'Nomor WhatsApp', price: 20000, stock: 0 },
-      { id: 'Cenbir 7Hari', name: 'Nomor WhatsApp', price: 25000, stock: 0 },
-      { id: 'Cenbir 1 Bulan', name: 'Nomor WhatsApp', price: 50000, stock: 0 }
-    ];
-    const formatRp = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
 
-    function cardTemplate(item) {
-      const ok = item.stock > 0;
+    function copyText(val, label = 'Disalin') {
+      if (!val) return;
+      navigator.clipboard?.writeText(val).catch(() => {});
+      showToast(label);
+    }
+
+    function toggleTheme() { document.body.classList.toggle('dark'); }
+
+    function random2FA8() {
+      const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const lower = 'abcdefghjkmnpqrstuvwxyz';
+      const nums = '23456789';
+      const all = upper + lower + nums;
+      const chars = [
+        upper[Math.floor(Math.random() * upper.length)],
+        lower[Math.floor(Math.random() * lower.length)],
+        nums[Math.floor(Math.random() * nums.length)]
+      ];
+      for (let i = 3; i < 8; i++) chars.push(all[Math.floor(Math.random() * all.length)]);
+      return chars.sort(() => Math.random() - 0.5).join('');
+    }
+
+    function randomOtp6() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function cardHtml(item) {
+      const ok = Number(item.stock) > 0;
       return `
-        <button onclick="${ok ? `openOrderModal('${item.id}')` : ''}" class="neo-card p-3.5 text-left ${ok ? '' : 'opacity-45 cursor-not-allowed'}">
-          <div class="text-[11px] font-mono-custom text-[var(--text-muted)]">${item.id}</div>
-          <h3 class="font-extrabold text-sm mt-1">${item.name}</h3>
-          <p class="font-mono-custom font-extrabold text-base mt-2">${formatRp(item.price)}</p>
-          <div class="mt-3">${ok ? `<span class="px-2.5 py-1 rounded-full bg-[var(--accent)] text-[#111310] text-[10px] font-mono-custom font-bold">● ${item.stock} READY</span>` : `<span class="px-2.5 py-1 rounded-full border border-[var(--text-muted)] text-[10px] font-mono-custom">○ HABIS</span>`}</div>
+        <button class="card prod-card ${ok ? '' : 'habis'}" onclick="${ok ? `openOrderModal('${item.id}')` : ''}">
+          <div>
+            <div class="prod-top mono"><svg width="14" height="14"><use href="#ico-wa"/></svg><span>${item.id}</span></div>
+            <div class="prod-name">${item.name}</div>
+            <div class="prod-price mono">${rp(item.price)}</div>
+          </div>
+          <span class="chip mono ${ok ? 'chip-ready' : 'chip-habis'}">
+            <span class="dot ${ok ? 'dot-blink' : ''}"></span>${ok ? `${item.stock} READY` : 'HABIS'}
+          </span>
         </button>`;
     }
 
-    function renderCatalog() {
-      const ready = catalog.filter(i => i.stock > 0);
-      const sec = document.getElementById('stokSection');
-      sec.classList.toggle('hidden', ready.length === 0);
-      document.getElementById('stokBerandaGrid').innerHTML = ready.map(cardTemplate).join('');
-      document.getElementById('orderCatalogGrid').innerHTML = catalog.map(cardTemplate).join('');
-      document.getElementById('saldoDisplay').textContent = formatRp(userSaldo);
-      document.getElementById('orderSaldoText').textContent = 'SALDO ' + formatRp(userSaldo).toUpperCase();
+    function renderAll() {
+      document.getElementById('saldoVal').textContent = rp(saldo);
+      document.getElementById('orderSaldo').textContent = 'SALDO ' + rp(saldo).toUpperCase();
+
+      const ready = catalog.filter(i => Number(i.stock) > 0);
+      const emptyEl = document.getElementById('stokEmpty');
+      const gridEl = document.getElementById('stokGrid');
+      if (ready.length === 0) {
+        emptyEl.classList.remove('hidden');
+        gridEl.classList.add('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        gridEl.className = ready.length === 1 ? 'grid-1' : 'grid-2';
+        gridEl.innerHTML = ready.map(cardHtml).join('');
+      }
+      document.getElementById('orderGrid').innerHTML = catalog.map(cardHtml).join('');
+
+      renderOrders();
+      renderHistory();
     }
 
-    async function loadStockFromSource() {
+    function renderHistory() {
+      const hList = document.getElementById('histList');
+      document.getElementById('histCount').textContent = `${historyRows.length} TRANSAKSI`;
+      if (historyRows.length === 0) {
+        hList.classList.add('hidden');
+        hList.innerHTML = '';
+        return;
+      }
+      hList.classList.remove('hidden');
+      hList.innerHTML = historyRows.map(r => {
+        const isOrder = r.kind === 'order';
+        return `
+          <div class="hist-item">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0">
+              <div class="hist-ico ${isOrder ? 'hist-ico-order' : 'hist-ico-deposit'}">
+                <svg width="17" height="17"><use href="${isOrder ? '#ico-cart' : '#ico-plus'}"/></svg>
+              </div>
+              <div style="min-width:0">
+                <div class="hist-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.title}</div>
+                <div class="hist-meta mono">${r.date} · ${isOrder ? 'order' : 'deposit'}</div>
+              </div>
+            </div>
+            <div class="hist-amt mono">${r.amount}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderOrders() {
+      const gCount = orders.filter(o => o.type === 'garansi').length;
+      const nCount = orders.filter(o => o.type === 'non').length;
+      document.getElementById('pesananTotalBadge').textContent = `${orders.length} AKUN`;
+      document.getElementById('tabGaransi').textContent = `Garansi · ${gCount}`;
+      document.getElementById('tabNon').textContent = `Non garansi · ${nCount}`;
+      document.getElementById('tabGaransi').classList.toggle('active', activeTab === 'garansi');
+      document.getElementById('tabNon').classList.toggle('active', activeTab === 'non');
+
+      const list = orders.filter(o => o.type === activeTab);
+      const emptyEl = document.getElementById('pesananEmpty');
+      const listEl = document.getElementById('pesananList');
+      if (list.length === 0) {
+        emptyEl.classList.remove('hidden');
+        document.getElementById('pesananEmptyTitle').textContent =
+          activeTab === 'garansi' ? 'Belum ada pesanan garansi.' : 'Belum ada pesanan non garansi.';
+        listEl.innerHTML = '';
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = list.map(o => `
+        <div class="card order-card">
+          <div class="order-top">
+            <div>
+              <h3 class="order-id mono">${o.id}</h3>
+              <div class="handle mono">${o.phone} · dibeli ${o.boughtAt}</div>
+            </div>
+            <span class="chip mono chip-ready"><span class="dot dot-blink"></span>${o.type === 'garansi' ? 'GARANSI' : 'NON GARANSI'}</span>
+          </div>
+          ${o.twoFa ? `
+            <div class="meta-line">
+              <span class="meta-lbl mono">2FA</span>
+              <button class="copy-pill mono" onclick="copyText('${o.twoFa}','2FA disalin')">${o.twoFa} <svg width="13" height="13"><use href="#ico-copy"/></svg></button>
+            </div>` : ''}
+          <div class="order-actions">
+            <button class="btn btn-accent" onclick="requestOtp('${o.id}')"><svg width="15" height="15"><use href="#ico-key"/></svg> Ambil OTP</button>
+            <button class="btn" onclick="showToast('Device: Android 15 · Terverifikasi')"><svg width="15" height="15"><use href="#ico-phone"/></svg> Device</button>
+            <button class="btn" onclick="copyText('${o.id}','ID disalin')"><svg width="15" height="15"><use href="#ico-copy"/></svg> Salin ID</button>
+            <button class="btn btn-danger" onclick="logoutOrder('${o.id}')"><svg width="15" height="15"><use href="#ico-logout"/></svg> Logout</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function fetchStock() {
       try {
         const res = await fetch(`${STOCK_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data.catalog)) { catalog.length = 0; catalog.push(...data.catalog); renderCatalog(); }
-      } catch (e) {}
+        if (Array.isArray(data.catalog) && data.catalog.length) {
+          catalog.length = 0;
+          catalog.push(...data.catalog.map(i => ({ ...i, numbers: Array.isArray(i.numbers) ? i.numbers : [] })));
+          renderAll();
+        }
+      } catch (_) {}
     }
 
-    function navigate(page) {
-      ['beranda', 'order', 'topup'].forEach(p => {
+    async function fetchBalance() {
+      const uid = String(tg?.initDataUnsafe?.user?.id || '6542635039');
+      try {
+        const res = await fetch(`${BAL_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const rec = data?.users?.[uid];
+        if (!rec) return;
+        const snap = JSON.stringify({ s: rec.saldo, h: rec.history?.length || 0 });
+        if (snap === lastBalSnapshot) return;
+        lastBalSnapshot = snap;
+
+        const prevSaldo = saldo;
+        saldo = Number(rec.saldo || 0);
+        if (Array.isArray(rec.history)) {
+          historyRows.length = 0;
+          rec.history.forEach(h => {
+            historyRows.push({
+              kind: h.kind === 'order' ? 'order' : 'deposit',
+              title: h.title || 'Transaksi',
+              date: formatDateShort(new Date((h.ts || Date.now() / 1000) * 1000)),
+              amount: h.amount || rp(0)
+            });
+          });
+        }
+        renderAll();
+        if (saldo > prevSaldo && prevSaldo >= 0) {
+          showToast(`Saldo masuk: ${rp(saldo)}`);
+        }
+      } catch (_) {}
+    }
+
+    function go(page) {
+      ['beranda', 'pesanan', 'order', 'topup', 'riwayat'].forEach(p => {
         document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
         document.getElementById('nav-' + p)?.classList.toggle('active', p === page);
       });
-      if (page !== 'topup') loadStockFromSource();
+      lenis.scrollTo(0, { immediate: false });
+      if (page === 'beranda' || page === 'order') fetchStock();
+      if (page === 'beranda' || page === 'riwayat') fetchBalance();
     }
 
-    document.querySelectorAll('input[name="opt2fa"]').forEach(r => {
-      r.addEventListener('change', () => {
-        document.getElementById('custom2faWrap').classList.toggle('hidden', r.value !== 'custom' || !r.checked);
-      });
-    });
+    function setTab(t) { activeTab = t; renderOrders(); }
 
     function openOrderModal(id) {
-      currentProduct = catalog.find(i => i.id === id);
-      if (!currentProduct) return;
-      document.getElementById('modalTitle').textContent = `${currentProduct.name} · ${currentProduct.id}`;
-      document.getElementById('modalSubtitle').textContent = `Harga ${formatRp(currentProduct.price)}/akun`;
-      document.getElementById('modalSubmitBtn').textContent = `Bayar ${formatRp(currentProduct.price)}`;
-      document.getElementById('custom2faInput').value = '';
-      document.getElementById('custom2faWrap').classList.add('hidden');
-      document.querySelector('input[name="opt2fa"][value="auto"]').checked = true;
+      selectedProduct = catalog.find(i => i.id === id);
+      if (!selectedProduct) return;
+      pickedNumbers = [];
+      document.getElementById('mTitle').textContent = `${selectedProduct.name} · ${selectedProduct.id}`;
+      document.getElementById('mSub').textContent = `Harga ${rp(selectedProduct.price)}/akun, dipotong dari saldo (sisa ${rp(saldo)}).`;
+      document.querySelector('input[name="fa"][value="auto"]').checked = true;
+      document.getElementById('faInput').value = '';
+      toggle2fa();
+      setOrderMode('acak');
+
+      const pool = (selectedProduct.numbers && selectedProduct.numbers.length)
+        ? selectedProduct.numbers
+        : fallbackNumbers;
+
+      document.getElementById('pickList').innerHTML = pool.map(num => `
+        <label class="pick-row">
+          <input type="checkbox" value="${num}" onchange="togglePick(this)" />
+          <span class="pick-badge"><svg width="13" height="13"><use href="#ico-sim"/></svg></span>
+          <div class="mono" style="font-size:12px;font-weight:800">${num}</div>
+        </label>`).join('');
+      document.getElementById('banner').classList.add('hidden');
       document.getElementById('orderModal').classList.remove('hidden');
     }
+
     function closeOrderModal() { document.getElementById('orderModal').classList.add('hidden'); }
 
-    function submitOrder() {
-      const mode = document.querySelector('input[name="opt2fa"]:checked')?.value || 'auto';
-      const pass2fa = document.getElementById('custom2faInput').value.trim();
-      if (mode === 'custom' && (pass2fa.length < 4 || pass2fa.length > 64)) {
-        alert('Password 2FA harus 4–64 karakter.');
-        return;
-      }
-      if (userSaldo < currentProduct.price) {
-        document.getElementById('insufficientBanner').classList.remove('hidden');
-        return;
-      }
-      if (tg?.sendData) {
-        tg.sendData(JSON.stringify({ action: 'buy', product_id: currentProduct.id, mode_2fa: mode, password_2fa: mode === 'custom' ? pass2fa : null }));
-      }
-      closeOrderModal();
+    function setOrderMode(mode) {
+      orderMode = mode;
+      const isPick = mode === 'pilih';
+      document.getElementById('modeAcak').classList.toggle('active', !isPick);
+      document.getElementById('modePilih').classList.toggle('active', isPick);
+      document.getElementById('pilihBox').classList.toggle('hidden', !isPick);
+      syncPayButton();
     }
 
-    function selectNominal(val, btn) {
-      chosenNominal = val;
-      document.getElementById('customNominal').value = val;
-      document.querySelectorAll('.nom-btn').forEach(b => b.classList.remove('neo-accent'));
-      btn.classList.add('neo-accent');
+    function togglePick(el) {
+      if (el.checked) {
+        if (pickedNumbers.length >= 5) { el.checked = false; showToast('Maksimal 5 nomor'); return; }
+        pickedNumbers.push(el.value);
+      } else {
+        pickedNumbers = pickedNumbers.filter(v => v !== el.value);
+      }
+      syncPayButton();
+    }
+
+    function syncPayButton() {
+      const btn = document.getElementById('mPayBtn');
+      if (!selectedProduct) return;
+      const qty = orderMode === 'acak' ? 1 : pickedNumbers.length;
+      if (!qty) { btn.textContent = 'Pilih akun dulu'; return; }
+      btn.textContent = `Bayar ${rp(qty * selectedProduct.price)}`;
+    }
+
+    function toggle2fa() {
+      const mode = document.querySelector('input[name="fa"]:checked')?.value;
+      document.getElementById('faBox').classList.toggle('hidden', mode !== 'custom');
+    }
+
+    function startPayment() {
+      if (!selectedProduct) return;
+      const qty = orderMode === 'acak' ? 1 : pickedNumbers.length;
+      if (!qty) return;
+
+      const mode = document.querySelector('input[name="fa"]:checked')?.value || 'auto';
+      const customPass = document.getElementById('faInput').value.trim();
+      if (mode === 'custom' && (customPass.length < 4 || customPass.length > 64)) {
+        showToast('Password 2FA 4–64 karakter');
+        return;
+      }
+
+      const total = qty * selectedProduct.price;
+      if (saldo < total) {
+        closeOrderModal();
+        document.getElementById('banner').classList.remove('hidden');
+        return;
+      }
+
+      closeOrderModal();
+      document.getElementById('payLoading').classList.remove('hidden');
+      document.getElementById('payResult').classList.add('hidden');
+      document.getElementById('payModal').classList.remove('hidden');
+
+      setTimeout(() => {
+        saldo -= total;
+        const pool = (selectedProduct.numbers && selectedProduct.numbers.length)
+          ? [...selectedProduct.numbers]
+          : [...fallbackNumbers];
+
+        const chosenPhones = orderMode === 'acak'
+          ? [pool[Math.floor(Math.random() * pool.length)]]
+          : [...pickedNumbers];
+
+        selectedProduct.stock = Math.max(0, Number(selectedProduct.stock || 0) - qty);
+
+        const nowShort = formatDateShort();
+        const created = chosenPhones.map((phone, idx) => {
+          const id = String(Math.floor(1000000000 + Math.random() * 8999999999)) + (idx ? `-${idx}` : '');
+          const twoFa = mode === 'auto' ? random2FA8() : (mode === 'custom' ? customPass : '');
+          const rec = {
+            id,
+            phone,
+            variant: selectedProduct.id,
+            type: 'garansi',
+            boughtAt: nowShort,
+            twoFa,
+            otpAttempts: 0
+          };
+          orders.unshift(rec);
+          historyRows.unshift({
+            kind: 'order',
+            title: `Pembelian akun User ID ${rec.id}`,
+            date: nowShort,
+            amount: `-${rp(selectedProduct.price)}`
+          });
+          return rec;
+        });
+
+        document.getElementById('boughtCountTitle').textContent = `${created.length} akun dibeli`;
+        document.getElementById('boughtSub').textContent = `${selectedProduct.name} · ${selectedProduct.id} sudah jadi milikmu.`;
+        document.getElementById('boughtList').innerHTML = created.map(o => `
+          <div class="bought-box">
+            <div class="meta-line"><span class="meta-lbl mono">USER ID</span><button class="copy-pill mono" onclick="copyText('${o.id}','ID disalin')">${o.id} <svg width="13" height="13"><use href="#ico-copy"/></svg></button></div>
+            <div class="meta-line"><span class="meta-lbl mono">NOMOR</span><button class="copy-pill mono" onclick="copyText('${o.phone}','Nomor disalin')">${o.phone} <svg width="13" height="13"><use href="#ico-copy"/></svg></button></div>
+            ${o.twoFa ? `<div class="meta-line"><span class="meta-lbl mono">2FA</span><button class="copy-pill mono" onclick="copyText('${o.twoFa}','2FA disalin')">${o.twoFa} <svg width="13" height="13"><use href="#ico-copy"/></svg></button></div>` : ''}
+          </div>`).join('');
+
+        document.getElementById('payLoading').classList.add('hidden');
+        document.getElementById('payResult').classList.remove('hidden');
+
+        const uid = tg?.initDataUnsafe?.user?.id || 6542635039;
+        tg?.sendData?.(JSON.stringify({
+          action: 'buy',
+          user_id: uid,
+          product_id: selectedProduct.id,
+          mode: orderMode,
+          accounts: created.map(c => c.phone),
+          two_fa_list: created.map(c => c.twoFa),
+          total
+        }));
+        renderAll();
+      }, 900);
+    }
+
+    function closePayModal() { document.getElementById('payModal').classList.add('hidden'); }
+    function openOrdersFromResult() { closePayModal(); go('pesanan'); }
+
+    function requestOtp(orderId) {
+      const ord = orders.find(o => o.id === orderId);
+      if (!ord) return;
+      if ((ord.otpAttempts || 0) >= 2) {
+        showToast('Batas 2 kali minta OTP tercapai.');
+        return;
+      }
+
+      ord.otpAttempts = (ord.otpAttempts || 0) + 1;
+      activeOtpOrderId = orderId;
+      document.getElementById('otpTitle').textContent = `OTP ${ord.id}`;
+      document.getElementById('otpLoading').classList.remove('hidden');
+      document.getElementById('otpReady').classList.add('hidden');
+      document.getElementById('otpModal').classList.remove('hidden');
+
+      setTimeout(() => {
+        currentOtpCode = randomOtp6();
+        currentOtp2fa = ord.twoFa || '';
+        document.getElementById('otpCodeText').textContent = currentOtpCode;
+
+        const row = document.getElementById('otp2faRow');
+        const btn = document.getElementById('otp2faBtn');
+        if (currentOtp2fa) {
+          btn.innerHTML = `${currentOtp2fa} <svg width="13" height="13"><use href="#ico-copy"/></svg>`;
+          row.classList.remove('hidden');
+        } else {
+          btn.textContent = '';
+          row.classList.add('hidden');
+        }
+
+        const left = Math.max(0, 2 - ord.otpAttempts);
+        const btnAgain = document.getElementById('btnOtpAgain');
+        btnAgain.disabled = left === 0;
+        btnAgain.textContent = left > 0 ? `Minta OTP lagi (sisa ${left}x)` : 'Batas OTP tercapai (2/2)';
+
+        document.getElementById('otpLoading').classList.add('hidden');
+        document.getElementById('otpReady').classList.remove('hidden');
+        showToast('OTP didapat.');
+      }, 900);
+    }
+
+    function closeOtpModal() { document.getElementById('otpModal').classList.add('hidden'); }
+
+    function logoutOrder(orderId) {
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) { orders.splice(idx, 1); renderOrders(); showToast('Sesi di-logout'); }
+    }
+
+    function pickNom(val, el) {
+      nomPick = val;
+      document.getElementById('nomInput').value = val;
+      document.querySelectorAll('.nom-btn').forEach(b => b.classList.remove('btn-accent'));
+      el.classList.add('btn-accent');
     }
 
     function buatQris() {
-      const baseVal = parseInt(document.getElementById('customNominal').value, 10) || chosenNominal;
-      if (!baseVal || baseVal < 1000) return;
-      const uniqueCode = Math.floor(100 + Math.random() * 899);
-      const totalBayar = baseVal + uniqueCode;
-      const u = tg?.initDataUnsafe?.user || { id: 6542635039, username: 'Dimztrikbadak', first_name: 'User' };
-      const invoiceId = `INV-${Date.now().toString().slice(-6)}-${uniqueCode}`;
+      const base = parseInt(document.getElementById('nomInput').value, 10) || nomPick;
+      if (!base || base < 1000) return;
+      const code = Math.floor(1 + Math.random() * 99);
+      const total = base + code;
+      const inv = `INV-${Date.now().toString().slice(-6)}-${String(code).padStart(2, '0')}`;
+      const nowShort = formatDateShort();
+      const u = tg?.initDataUnsafe?.user || { id: 6542635039, username: 'Dimztrikbadak', first_name: 'Dino Order' };
 
-      document.getElementById('qrisImg').src = `./IMG_20261223_121254_812.jpg?v=${invoiceId}`;
-      document.getElementById('qrisAmount').textContent = formatRp(totalBayar);
-      document.getElementById('qrisCodeInfo').textContent = `${invoiceId} · Kode unik: ${uniqueCode}`;
+      pendingTopup = { invoice_id: inv, base_amount: base, unique_code: code, total_amount: total, date: nowShort };
+
+      document.getElementById('qrisImg').src = `./qris.jpg?v=${inv}`;
+      document.getElementById('qrisAmt').textContent = rp(total);
+      document.getElementById('qrisMeta').textContent = `${inv} · Kode unik: ${code}`;
       document.getElementById('qrisCard').classList.remove('hidden');
 
-      if (tg?.sendData) {
-        tg.sendData(JSON.stringify({
-          action: 'topup_request',
-          invoice_id: invoiceId,
-          user_id: u.id,
-          username: u.username ? '@' + u.username : '-',
-          name: [u.first_name, u.last_name].filter(Boolean).join(' '),
-          base_amount: baseVal,
-          unique_code: uniqueCode,
-          total_amount: totalBayar
-        }));
-      }
+      historyRows.unshift({
+        kind: 'deposit',
+        title: `Deposit QRIS ${rp(base)} dibuat`,
+        date: nowShort,
+        amount: `+${rp(total)}`
+      });
+      renderHistory();
+
+      tg?.sendData?.(JSON.stringify({
+        action: 'topup_request',
+        invoice_id: inv,
+        user_id: u.id,
+        username: u.username ? '@' + u.username : '-',
+        name: [u.first_name, u.last_name].filter(Boolean).join(' '),
+        base_amount: base,
+        unique_code: code,
+        total_amount: total
+      }));
     }
 
-    renderCatalog();
-    loadStockFromSource();
+    renderAll();
+    fetchStock();
+    fetchBalance();
+    setInterval(fetchStock, 10000);
+    setInterval(fetchBalance, 6000);
   </script>
 </body>
 </html>
