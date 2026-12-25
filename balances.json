@@ -1,8 +1,14 @@
 {
   "users": {
     "6542635039": {
-      "saldo": 10064,
+      "saldo": 64,
       "history": [
+        {
+          "kind": "order",
+          "title": "Pembelian 300C (1 akun)",
+          "amount": "-Rp10.000",
+          "ts": 1798186229
+        },
         {
           "kind": "deposit",
           "title": "Deposit Rp10.064 Berhasil",
