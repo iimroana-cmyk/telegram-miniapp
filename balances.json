@@ -1,8 +1,14 @@
 {
   "users": {
     "6542635039": {
-      "saldo": 64,
+      "saldo": 0,
       "history": [
+        {
+          "kind": "order",
+          "title": "Pembelian 300C (1 akun)",
+          "amount": "-Rp10.000",
+          "ts": 1798186239
+        },
         {
           "kind": "order",
           "title": "Pembelian 300C (1 akun)",
