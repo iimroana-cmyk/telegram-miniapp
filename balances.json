@@ -1,1 +1,16 @@
-{ "users": {} }
+{
+  "users": {
+    "6542635039": {
+      "saldo": 10064,
+      "history": [
+        {
+          "kind": "deposit",
+          "title": "Deposit Rp10.064 Berhasil",
+          "invoice_id": "INV-108280-64",
+          "amount": "+Rp10.064",
+          "ts": 1798184117
+        }
+      ]
+    }
+  }
+}
